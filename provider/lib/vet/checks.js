@@ -304,9 +304,20 @@ function collectRefHits(files, manifest) {
                 }
             }
             if (isPatch || isInstallScript || isDoc) {
-                for (const match of line.matchAll(/(?:github:[\w.-]+\/[\w.-]+|git\+https?:\/\/[^\s"'#]+\.git|https?:\/\/github\.com\/[\w.-]+\/[\w.-]+\.git)@([^\s"'|\\]+)/g)) {
-                    if (!isCommitRef(match[1])) {
-                        hits.push({ path: `${file.path}:${index + 1}`, ref: match[1], kind: isPatch ? 'patch-row' : isInstallScript ? 'install-script' : 'install-doc' });
+                for (const match of line.matchAll(/(?:github:[\w.-]+\/[\w.-]+|git\+https?:\/\/[^\s"'#]+\.git|https?:\/\/github\.com\/[\w.-]+\/[\w.-]+\.git)(?:@([^\s"'|\\]+))?/g)) {
+                    const ref = match[1];
+                    const kind = isPatch ? 'patch-row' : isInstallScript ? 'install-script' : 'install-doc';
+                    if (ref === undefined) {
+                        // A git reference with no @ref floats on the default branch, which is
+                        // the most mutable form of all. Require an explicit install context
+                        // for bare URLs so ordinary source links in prose stay quiet.
+                        const hasInstallContext = /\b(?:plugin\s+add|npm\s+(?:i|install|add)|pnpm\s+(?:add|install)|yarn\s+add|bun\s+add|git\s+clone)\b/i.test(line);
+                        if (!hasInstallContext && !match[0].startsWith('github:'))
+                            continue;
+                        hits.push({ path: `${file.path}:${index + 1}`, ref: '(no ref: default branch)', kind });
+                    }
+                    else if (!isCommitRef(ref)) {
+                        hits.push({ path: `${file.path}:${index + 1}`, ref, kind });
                     }
                 }
             }
@@ -316,6 +327,9 @@ function collectRefHits(files, manifest) {
         const match = /(?:git\+https?:\/\/[^\s#]+|github:[^\s#]+)#([^\s"']+)/.exec(spec);
         if (match !== null && !isCommitRef(match[1])) {
             hits.push({ path: `package.json (${name})`, ref: match[1], kind: 'manifest-dep' });
+        }
+        else if (match === null && /^(?:git\+https?:\/\/|github:|https?:\/\/github\.com\/[^\s#]+\.git)/i.test(spec.trim())) {
+            hits.push({ path: `package.json (${name})`, ref: '(no ref: default branch)', kind: 'manifest-dep' });
         }
     }
     return hits;
@@ -390,6 +404,26 @@ const CRED_TOUCH = /(\.ssh\b|id_rsa|id_ed25519|\.npmrc|\.gitconfig|\.aws\b|crede
 const GLOBAL_WRITE = /(\/etc\/profile|\.zshrc|\.bashrc|\.bash_profile|\.profile\b|%APPDATA%|HKCU\\Software|HKEY_CURRENT_USER)/i;
 const OUTPUT_DOWNLOAD = /(-o\s+|--output\s+|-O\s+|OutFile\s+)/i;
 const LIFECYCLE_SCRIPTS = ['preinstall', 'install', 'postinstall', 'prepare'];
+/** Interpreters whose next executable script file must also be scanned. */
+const REFERENCED_SCRIPT_PATTERNS = [
+    /(?:^|[\s;&|])(?:node|npm\s+exec|npx)\s+(?:-[^\s]+\s+)*['"]?([^\s"'`;&|]+\.(?:mjs|js|cjs))['"]?/gi,
+    /(?:^|[\s;&|])(?:bash|sh|zsh)\s+(?:-[^\s]+\s+)*['"]?([^\s"'`;&|]+\.(?:sh|bash))['"]?/gi,
+    /(?:^|[\s;&|])(?:pwsh|powershell)\s+(?:-[^\s]+\s+)*['"]?([^\s"'`;&|]+\.(?:ps1|psm1))['"]?/gi,
+    /(?:^|[\s;&|])cmd(?:\.exe)?\s+\/c\s+['"]?([^\s"'`;&|]+\.(?:cmd|bat))['"]?/gi,
+    /(?:^|[\s;&|])(?:python3?|perl|ruby)\s+(?:-[^\s]+\s+)*['"]?([^\s"'`;&|]+\.(?:py|rb|pl))['"]?/gi,
+];
+/** Paths of script files invoked directly by an install hook. */
+function referencedScripts(body) {
+    const paths = new Set();
+    for (const pattern of REFERENCED_SCRIPT_PATTERNS) {
+        for (const match of body.matchAll(pattern)) {
+            const candidate = match[1]?.trim();
+            if (candidate !== undefined && candidate !== '')
+                paths.add(candidate);
+        }
+    }
+    return [...paths];
+}
 /** Build tools whose download/exec install scripts are ecosystem convention (manual verdict per skill). */
 const KNOWN_BUILD_TOOLS = new Set(['esbuild', '@esbuild/win32-x64', 'sharp', 'core-js', 'node-gyp', 'puppeteer', 'cypress', 'playwright', 'electron', 'swc', '@swc/core']);
 export function installScriptsCheck(inputs) {
@@ -440,34 +474,44 @@ export function installScriptsCheck(inputs) {
             level = 'warn';
             reason = zh ? '安装期下载/构建原生二进制（prebuild 生态惯例——按 supply-chain-review §1 放行判据人工确认）' : 'downloads/builds a native binary at install time (prebuild ecosystem convention — confirm with the supply-chain-review §1 allowlist criteria)';
         }
+        else if (hasExec && NETWORK_CALL.test(body)) {
+            // Inline remote execution (e.g. `node -e "fetch(...)"`) never names a
+            // script file, so it must be judged from the hook command itself.
+            level = 'fail';
+            reason = zh ? '安装脚本内联执行网络调用' : 'install script executes a network call inline';
+        }
         else if (plainHttp) {
             level = 'warn';
             reason = zh ? '安装脚本使用明文 HTTP 下载' : 'install script downloads over plain HTTP';
         }
         else {
-            // Follow `node install.mjs`-style scripts into the referenced file and
-            // scan its real content (mirrors supply-chain-review §1: unpack and
+            // Follow invoked script files (node, shells, PowerShell, python, ...)
+            // into their real content (mirrors supply-chain-review §1: unpack and
             // read the actual script, never trust the manifest alone).
-            const referenced = /(?:^|\s)(?:node|npm exec|npx)\s+['"]?([^\s"'`]+\.(?:mjs|js|cjs))['"]?/.exec(body);
-            if (referenced !== null) {
-                const scriptFile = files.find(file => file.path.endsWith(referenced[1]) || file.path === referenced[1]);
+            for (const referenced of referencedScripts(body)) {
+                const scriptFile = files.find(file => file.path.endsWith(referenced) || file.path === referenced);
                 if (scriptFile !== undefined && scriptFile.text !== null && scriptFile.skipped === null) {
                     const fileHasNetwork = NETWORK_CALL.test(scriptFile.text);
                     const fileHasExec = EXEC.test(scriptFile.text);
                     const filePrebuildOnly = PREBUILD_FAMILY.test(scriptFile.text) && !/(curl|wget|\bfetch\s*\(|https?\.(?:get|request)\s*\(|axios|\bgot\s*\(|undici)/i.test(scriptFile.text);
                     if (fileHasNetwork && fileHasExec) {
-                        level = (knownBuildTool || filePrebuildOnly) ? 'warn' : 'fail';
-                        reason = zh ? `被调用的 ${referenced[1]} 下载内容并执行` : `the invoked ${referenced[1]} downloads content and executes it`;
-                        if (knownBuildTool || filePrebuildOnly) {
-                            reason += zh ? '（生态惯例的构建工具安装脚本——按 supply-chain-review §1 放行判据人工确认）' : ' (build-tool install script, an ecosystem convention — confirm with the supply-chain-review §1 allowlist criteria)';
+                        const nextLevel = (knownBuildTool || filePrebuildOnly) ? 'warn' : 'fail';
+                        if (level !== 'fail') {
+                            level = nextLevel;
+                            reason = zh ? `被调用的 ${referenced} 下载内容并执行` : `the invoked ${referenced} downloads content and executes it`;
+                            if (knownBuildTool || filePrebuildOnly) {
+                                reason += zh ? '（生态惯例的构建工具安装脚本——按 supply-chain-review §1 放行判据人工确认）' : ' (build-tool install script, an ecosystem convention — confirm with the supply-chain-review §1 allowlist criteria)';
+                            }
+                            findingLocation = scriptFile.path;
+                            evidence = redactSnippet(scriptFile.text);
                         }
                     }
-                    else if (fileHasNetwork) {
+                    else if (fileHasNetwork && level === null) {
                         level = 'warn';
-                        reason = zh ? `被调用的 ${referenced[1]} 在安装期发起网络下载` : `the invoked ${referenced[1]} performs network downloads at install time`;
+                        reason = zh ? `被调用的 ${referenced} 在安装期发起网络下载` : `the invoked ${referenced} performs network downloads at install time`;
+                        findingLocation = scriptFile.path;
+                        evidence = redactSnippet(scriptFile.text);
                     }
-                    findingLocation = scriptFile.path;
-                    evidence = redactSnippet(scriptFile.text);
                 }
             }
         }
@@ -754,8 +798,16 @@ export function maintenanceCheck(inputs) {
             score = 10;
         }
         else {
-            findings.push({ level: 'info', message: zh ? 'npm 包未标记 deprecated；修改时间未拉取（维护状态按未知计）' : 'npm package is not deprecated; modified time was not fetched (maintenance treated as unknown)', skill: SKILL_REF.maintenance });
-            score = 60;
+            const modified = ageDays(npm.timeModified, now);
+            if (modified === null) {
+                findings.push({ level: 'info', message: zh ? 'npm 包未标记 deprecated；未能取得该版本发布时间（维护状态按未知计）' : 'npm package is not deprecated; the version publish time was unavailable (maintenance treated as unknown)', skill: SKILL_REF.maintenance });
+                score = 60;
+            }
+            else {
+                const level = modified > 730 ? 'fail' : modified > 365 ? 'warn' : 'info';
+                findings.push({ level, message: zh ? `npm 该版本发布于 ${modified} 天前${modified > 730 ? '（> 2 年）' : modified > 365 ? '（> 1 年）' : ''}` : `npm version published ${modified} days ago${modified > 730 ? ' (> 2 years)' : modified > 365 ? ' (> 1 year)' : ''}`, skill: SKILL_REF.maintenance });
+                score = modified > 730 ? 15 : modified > 365 ? 40 : modified > 180 ? 60 : 80;
+            }
         }
     }
     else {

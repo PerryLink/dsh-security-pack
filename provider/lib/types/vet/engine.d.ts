@@ -9,10 +9,7 @@
 import { type GatePolicy, type VetReport } from './vocabulary.js';
 import type { VetConfig } from './config.js';
 import { type Lang } from './skills.js';
-/** Engine-level failure: target unusable (not found, offline, budget). */
-export declare class VetTargetError extends Error {
-    constructor(message: string);
-}
+export { VetTargetError } from './errors.js';
 /** Tool argument shape (already JSON-validated by defineTool). */
 export interface VetArgs {
     readonly target: string;

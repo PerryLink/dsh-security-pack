@@ -77,6 +77,14 @@ const PROMPT_SHAPED = /(^|\/)(skills?|prompts?|SKILL|AGENTS?)(\/|\.|$)|\.md$/iu;
 function reviewable(file) {
     return file.text !== null && file.skipped === null && !/\.(json|ya?ml|toml|lock)$/iu.test(file.path);
 }
+/** Strip JS/TS comments before looking for gating evidence or seam literals. */
+function codeText(file) {
+    if (!/\.(?:[cm]?[jt]sx?)$/iu.test(file.path))
+        return file.text;
+    return file.text
+        .replace(/\/\*[\s\S]*?\*\//gu, ' ')
+        .replace(/(^|[^:])\/\/[^\n]*/gu, '$1');
+}
 /** One sensitive-seam registration with its gating verdict. */
 function scanHooksScope(files, lang) {
     const zh = lang === 'zh';
@@ -85,9 +93,16 @@ function scanHooksScope(files, lang) {
     for (const file of files) {
         if (!reviewable(file))
             continue;
-        for (const match of file.text.matchAll(seamPattern)) {
+        const text = codeText(file);
+        for (const match of text.matchAll(seamPattern)) {
             const seam = match[1];
-            const gated = GATING_PATTERNS.some(pattern => pattern.test(file.text));
+            // Look for relevance gating near the registration, not anywhere in the
+            // file (an unrelated project/path word in another function or a comment
+            // must not turn a warn into an info).
+            const start = Math.max(0, (match.index ?? 0) - 800);
+            const end = Math.min(text.length, (match.index ?? 0) + match[0].length + 800);
+            const around = text.slice(start, end);
+            const gated = GATING_PATTERNS.some(pattern => pattern.test(around));
             findings.push({
                 level: gated ? 'info' : 'warn',
                 message: gated

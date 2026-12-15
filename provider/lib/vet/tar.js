@@ -54,10 +54,11 @@ function safePath(path) {
 export function extractTarGz(gzipped, budget) {
     let raw;
     try {
-        raw = gunzipSync(gzipped);
+        const maxTarBytes = budget.maxTotalBytes + budget.maxFiles * 1024 + 2 * 1024 * 1024;
+        raw = gunzipSync(gzipped, { maxOutputLength: maxTarBytes });
     }
     catch (error) {
-        throw new TarError(`not a gzip stream: ${error instanceof Error ? error.message : String(error)}`);
+        throw new TarError(`not a gzip stream or it exceeds the decompression budget: ${error instanceof Error ? error.message : String(error)}`);
     }
     const files = new Map();
     const symlinks = new Map();

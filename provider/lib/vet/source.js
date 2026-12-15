@@ -11,7 +11,9 @@
  * @module dsh-security-pack/vet/source
  */
 import { resolve } from 'node:path';
+import { stat } from 'node:fs/promises';
 import { VetFetchError, fetchBuffer, fetchText } from './fetch.js';
+import { VetTargetError } from './errors.js';
 import { extractTarGz } from './tar.js';
 import { filesFromMap, stripRoot, walkLocal } from './walk.js';
 const GITHUB_RE = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)(?:@(.+))?$/;
@@ -151,6 +153,28 @@ async function npmMeta(name, version, config, signal) {
             if (typeof type === 'string')
                 licenseString = type;
         }
+        let timeModified = typeof json['time'] === 'string' ? json['time'] : '';
+        if (timeModified === '') {
+            // The version document carries no `time`; the packument's `time` map does.
+            // Best-effort: a metadata-only failure must not hide the version data.
+            try {
+                const packument = await fetchText(`https://registry.npmjs.org/${escaped}`, {
+                    signal, timeoutMs: config.timeoutMs, userAgent: config.userAgent, maxBytes: 16 * 1024 * 1024,
+                });
+                const pack = JSON.parse(packument.text);
+                const times = pack['time'];
+                if (typeof times === 'object' && times !== null && !Array.isArray(times)) {
+                    const published = times[version];
+                    if (typeof published === 'string')
+                        timeModified = published;
+                }
+            }
+            catch (error) {
+                if (signal?.aborted)
+                    throw error;
+                // leave timeModified empty; the maintenance check treats it as unknown
+            }
+        }
         return {
             exists: true,
             name: typeof json['name'] === 'string' ? json['name'] : name,
@@ -162,8 +186,8 @@ async function npmMeta(name, version, config, signal) {
             dependencies: record(json['dependencies']),
             devDependencies: record(json['devDependencies']),
             distIntegrity: typeof dist?.['integrity'] === 'string' ? dist['integrity'] : '',
-            timeModified: '',
-            deprecated: '',
+            timeModified,
+            deprecated: typeof json['deprecated'] === 'string' ? json['deprecated'] : '',
         };
     }
     catch (error) {
@@ -209,6 +233,15 @@ export async function resolveTarget(raw, config, signal) {
     }
     // Local path fallback: relative paths resolve against the process cwd.
     const abs = resolve(trimmed);
+    let info;
+    try {
+        info = await stat(abs);
+    }
+    catch {
+        throw new VetTargetError(`local target not found: ${abs}`);
+    }
+    if (!info.isDirectory())
+        throw new VetTargetError(`local target is not a directory: ${abs}`);
     const { files, budget } = await walkLocal(abs, config.maxFiles, config.maxFileBytes);
     return { kind: 'local-path', resolved: abs, ref: '', files, budget, github: null, npm: null };
 }

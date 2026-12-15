@@ -15,13 +15,8 @@ import { resolveTarget } from './source.js';
 import { VetFetchError } from './fetch.js';
 import { probeDependencyScanner } from './scanners.js';
 import { CHECK_NAME, SKILL_REF, T } from './skills.js';
-/** Engine-level failure: target unusable (not found, offline, budget). */
-export class VetTargetError extends Error {
-    constructor(message) {
-        super(message);
-        this.name = 'VetTargetError';
-    }
-}
+import { VetTargetError } from './errors.js';
+export { VetTargetError } from './errors.js';
 /** Parse and validate the requested check subset. */
 function requestedChecks(args) {
     if (args.checks === undefined || args.checks.length === 0)
@@ -93,6 +88,7 @@ const SOURCE_WEIGHTS = {
 function scoreDimensions(checks) {
     const byId = new Map(checks.map(check => [check.id, check]));
     const dims = {};
+    const ranDims = [];
     for (const dim of Object.keys(DIMENSION_CHECKS)) {
         const contributors = DIMENSION_CHECKS[dim].map(id => byId.get(id)).filter((check) => check !== undefined);
         const run = contributors.filter(check => check.verdict !== 'skip');
@@ -100,22 +96,27 @@ function scoreDimensions(checks) {
             dims[dim] = 60; // unknown: neither penalize nor credit
             continue;
         }
-        const weighted = run.map(check => {
+        let total = 0;
+        let factorSum = 0;
+        for (const check of run) {
+            let factor = 1;
             if (dim === 'build-scripts') {
-                const factor = check.id === 'install-scripts' ? 0.4 : check.id === 'network-exfil' ? 0.35 : 0.25;
-                return check.score * factor;
+                factor = check.id === 'install-scripts' ? 0.4 : check.id === 'network-exfil' ? 0.35 : 0.25;
             }
-            if (dim === 'source') {
-                return check.score * (SOURCE_WEIGHTS[check.id] ?? 1);
+            else if (dim === 'source') {
+                factor = SOURCE_WEIGHTS[check.id] ?? 1;
             }
-            return check.score;
-        });
-        // build-scripts and source already sum their weight factors to 1; other
-        // dimensions average their contributors.
-        const divisor = dim === 'build-scripts' || dim === 'source' ? 1 : weighted.length;
-        dims[dim] = Math.round(weighted.reduce((a, b) => a + b, 0) / divisor);
+            total += check.score * factor;
+            factorSum += factor;
+        }
+        // Normalize over the checks that actually ran. A subset/skip must not
+        // silently keep the full-set divisor and depress the score.
+        dims[dim] = Math.round(total / Math.max(factorSum, Number.EPSILON));
+        ranDims.push(dim);
     }
-    const overall = Math.round(Object.keys(dims).reduce((sum, dim) => sum + dims[dim] * WEIGHTS[dim], 0));
+    const activeDims = ranDims.length > 0 ? ranDims : Object.keys(DIMENSION_CHECKS);
+    const weightSum = activeDims.reduce((sum, dim) => sum + WEIGHTS[dim], 0);
+    const overall = Math.round(activeDims.reduce((sum, dim) => sum + dims[dim] * WEIGHTS[dim], 0) / weightSum);
     return {
         license: dims.license,
         source: dims.source,

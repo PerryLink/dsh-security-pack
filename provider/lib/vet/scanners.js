@@ -79,10 +79,68 @@ function parseOsvJson(text) {
         return [];
     }
 }
-/** Map osv-scanner severity (a CVSS score object) to our severity vocabulary. */
+/** Round a CVSS base score up to one decimal as specified by CVSS v3.1. */
+function roundUp1(value) {
+    return Math.ceil((value - Number.EPSILON) * 10) / 10;
+}
+/** Compute a CVSS v3.x base score from a vector string; undefined when unsupported. */
+function cvss3BaseScore(vector) {
+    if (!/^CVSS:3\.[01]\//.test(vector))
+        return undefined;
+    const metrics = new Map();
+    for (const part of vector.split('/').slice(1)) {
+        const [key, value] = part.split(':');
+        if (key !== undefined && value !== undefined)
+            metrics.set(key, value);
+    }
+    const pick = (key, weights) => {
+        const value = metrics.get(key);
+        return value === undefined ? undefined : weights[value];
+    };
+    const av = pick('AV', { N: 0.85, A: 0.62, L: 0.55, P: 0.2 });
+    const ac = pick('AC', { L: 0.77, H: 0.44 });
+    const scope = metrics.get('S') ?? 'U';
+    if (scope !== 'U' && scope !== 'C')
+        return undefined;
+    const pr = pick('PR', scope === 'C' ? { N: 0.85, L: 0.68, H: 0.5 } : { N: 0.85, L: 0.62, H: 0.27 });
+    const ui = pick('UI', { N: 0.85, R: 0.62 });
+    const cia = (key) => pick(key, { H: 0.56, L: 0.22, N: 0 });
+    const c = cia('C');
+    const i = cia('I');
+    const a = cia('A');
+    if (av === undefined || ac === undefined || pr === undefined || ui === undefined || c === undefined || i === undefined || a === undefined)
+        return undefined;
+    const iss = 1 - (1 - c) * (1 - i) * (1 - a);
+    const impact = scope === 'U'
+        ? 6.42 * iss
+        : 7.52 * (iss - 0.029) - 3.25 * Math.pow(iss - 0.02, 15);
+    if (impact <= 0)
+        return 0;
+    const exploitability = 8.22 * av * ac * pr * ui;
+    return Math.min(10, roundUp1(Math.min(impact + exploitability, 10)));
+}
+/** Map osv-scanner severity metadata to our severity vocabulary. */
 function osvSeverity(vuln) {
-    const score = Number.parseFloat(vuln.severity?.[0]?.score ?? '');
-    if (Number.isNaN(score))
+    const reported = vuln.database_specific?.severity?.trim().toLowerCase();
+    if (reported === 'critical')
+        return 'critical';
+    if (reported === 'high')
+        return 'high';
+    if (reported === 'moderate' || reported === 'medium')
+        return 'moderate';
+    if (reported === 'low')
+        return 'low';
+    let score;
+    for (const entry of vuln.severity ?? []) {
+        const raw = entry.score ?? '';
+        const numeric = /^\d+(?:\.\d+)?$/.test(raw.trim()) ? Number.parseFloat(raw) : undefined;
+        const cvss = numeric ?? cvss3BaseScore(raw);
+        if (cvss !== undefined && Number.isFinite(cvss)) {
+            score = cvss;
+            break;
+        }
+    }
+    if (score === undefined)
         return 'unknown';
     if (score >= 9)
         return 'critical';

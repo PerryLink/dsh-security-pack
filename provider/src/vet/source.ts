@@ -12,7 +12,10 @@
  */
 
 import { resolve } from 'node:path'
+import { stat } from 'node:fs/promises'
+import type { Stats } from 'node:fs'
 import { VetFetchError, fetchBuffer, fetchText } from './fetch.js'
+import { VetTargetError } from './errors.js'
 import { extractTarGz } from './tar.js'
 import { filesFromMap, stripRoot, walkLocal, type ScannedFile, type ScanBudget } from './walk.js'
 import type { VetConfig } from './config.js'
@@ -201,6 +204,25 @@ async function npmMeta(name: string, version: string, config: VetConfig, signal?
       const type = (license as Record<string, unknown>)['type']
       if (typeof type === 'string') licenseString = type
     }
+    let timeModified = typeof json['time'] === 'string' ? json['time'] : ''
+    if (timeModified === '') {
+      // The version document carries no `time`; the packument's `time` map does.
+      // Best-effort: a metadata-only failure must not hide the version data.
+      try {
+        const packument = await fetchText(`https://registry.npmjs.org/${escaped}`, {
+          signal, timeoutMs: config.timeoutMs, userAgent: config.userAgent, maxBytes: 16 * 1024 * 1024,
+        })
+        const pack = JSON.parse(packument.text) as Record<string, unknown>
+        const times = pack['time']
+        if (typeof times === 'object' && times !== null && !Array.isArray(times)) {
+          const published = (times as Record<string, unknown>)[version]
+          if (typeof published === 'string') timeModified = published
+        }
+      } catch (error) {
+        if (signal?.aborted) throw error
+        // leave timeModified empty; the maintenance check treats it as unknown
+      }
+    }
     return {
       exists: true,
       name: typeof json['name'] === 'string' ? json['name'] : name,
@@ -212,8 +234,8 @@ async function npmMeta(name: string, version: string, config: VetConfig, signal?
       dependencies: record(json['dependencies']),
       devDependencies: record(json['devDependencies']),
       distIntegrity: typeof dist?.['integrity'] === 'string' ? (dist['integrity'] as string) : '',
-      timeModified: '',
-      deprecated: '',
+      timeModified,
+      deprecated: typeof json['deprecated'] === 'string' ? json['deprecated'] : '',
     }
   } catch (error) {
     if (error instanceof VetFetchError && error.kind === 'http' && error.message.includes('404')) return empty
@@ -260,6 +282,13 @@ export async function resolveTarget(raw: string, config: VetConfig, signal?: Abo
 
   // Local path fallback: relative paths resolve against the process cwd.
   const abs = resolve(trimmed)
+  let info: Stats
+  try {
+    info = await stat(abs)
+  } catch {
+    throw new VetTargetError(`local target not found: ${abs}`)
+  }
+  if (!info.isDirectory()) throw new VetTargetError(`local target is not a directory: ${abs}`)
   const { files, budget } = await walkLocal(abs, config.maxFiles, config.maxFileBytes)
   return { kind: 'local-path', resolved: abs, ref: '', files, budget, github: null, npm: null }
 }

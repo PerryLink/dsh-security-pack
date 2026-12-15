@@ -79,9 +79,10 @@ function safePath(path: string): string {
 export function extractTarGz(gzipped: Uint8Array, budget: TarBudget): TarResult {
   let raw: Uint8Array
   try {
-    raw = gunzipSync(gzipped)
+    const maxTarBytes = budget.maxTotalBytes + budget.maxFiles * 1024 + 2 * 1024 * 1024
+    raw = gunzipSync(gzipped, { maxOutputLength: maxTarBytes })
   } catch (error) {
-    throw new TarError(`not a gzip stream: ${error instanceof Error ? error.message : String(error)}`)
+    throw new TarError(`not a gzip stream or it exceeds the decompression budget: ${error instanceof Error ? error.message : String(error)}`)
   }
   const files = new Map<string, Uint8Array>()
   const symlinks = new Map<string, string>()
