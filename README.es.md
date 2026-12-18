@@ -243,7 +243,7 @@ Claves más usadas:
 | `vet.maxFindingsPerCheck` | `12` | Límite de hallazgos por comprobación |
 | `vet.dataResponsibility` | `true` | Ejecuta la revisión de responsabilidad de datos (se puede desactivar por despliegue) |
 | `vet.externalScanners` | `true` | Orquesta `osv-scanner`/`npm audit` cuando sus CLIs están presentes; `false` fuerza el escaneo de dependencias autocalculado |
-| `vet.userAgent` | `dsh-security-pack/3.0.5 (+https://github.com/PerryLink/dsh-security-pack)` | User-agent de descarga |
+| `vet.userAgent` | `dsh-security-pack/3.0.6 (+https://github.com/PerryLink/dsh-security-pack)` | User-agent de descarga |
 | `vet.gate.policy` | `warn` | Puerta de instalación: `warn` (no bloqueante) o `deny` (bloquea en FAIL) |
 
 </details>
@@ -333,7 +333,7 @@ El sondeo y la instantánea de consultas están en [`docs/ecosystem-conflict-che
 
 | Superficie | Estado |
 |---|---|
-| Harness | DeepSeek Harness `engines.dsh` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` (soporte actual 0.3.x; verificación histórica `dsh-v0.2.3-alpha.1`, 2026-11-22: cadena completa de puertas + smoke de instalación de perfil; línea npm de entonces: `@deepseek-ai/dsh` 0.1.5-rc.2). Peer `@deepseek-ai/dsh-skill-filesystem` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; con `engines.dsh` declarado el host admite el plugin solo por ese rango e ignora los peers. El sobre de sesión conserva su campo ignorable solo para compatibilidad de lectura de logs almacenados — Session.append aún no puede estamparlo, así que el comportamiento de la puerta no cambia. |
+| Harness | DeepSeek Harness `engines.dsh` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` (soporte actual 0.3.x; última verificación `dsh-v0.3.0-rc.4`, 2026-12-18: build/typecheck/tests locales del provider con devDependencies rc.4 + verify-skill-pack contra las fuentes del host rc.4; último smoke npm de instalación de perfil registrado: `@deepseek-ai/dsh` 0.1.5-rc.2, 2026-11-22). Peer `@deepseek-ai/dsh-skill-filesystem` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; con `engines.dsh` declarado el host admite el plugin solo por ese rango e ignora los peers. El sobre de sesión conserva su campo ignorable solo para compatibilidad de lectura de logs almacenados — Session.append aún no puede estamparlo, así que el comportamiento de la puerta no cambia. |
 | Node | `^22.19.0 \|\| >=24.0.0` (el runtime de DeepSeek Harness) |
 | Plataformas | Todas (las skills son contenido; el provider es un plugin de host) |
 | Modelo | Cualquiera (las skills cargan bajo demanda con la herramienta `skill`; `plugin_vet` es determinista) |

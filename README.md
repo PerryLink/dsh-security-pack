@@ -247,7 +247,7 @@ Claude Code 生态 3000+ 技能已经证明这种形态的分发价值。DSH 的
 | `vet.maxFindingsPerCheck` | `12` | 每项检查的发现数上限 |
 | `vet.dataResponsibility` | `true` | 运行数据责任审查（可按部署禁用） |
 | `vet.externalScanners` | `true` | 当 `osv-scanner`/`npm audit` CLI 存在时编排它们；`false` 强制使用内置自计算依赖扫描 |
-| `vet.userAgent` | `dsh-security-pack/3.0.5 (+https://github.com/PerryLink/dsh-security-pack)` | 下载用的 user-agent |
+| `vet.userAgent` | `dsh-security-pack/3.0.6 (+https://github.com/PerryLink/dsh-security-pack)` | 下载用的 user-agent |
 | `vet.gate.policy` | `warn` | 安装门禁：`warn`（不阻断）或 `deny`（FAIL 时阻断） |
 
 </details>
@@ -337,7 +337,7 @@ profile patch 覆盖示例：
 
 | 维度 | 状态 |
 |---|---|
-| Harness | DeepSeek Harness `engines.dsh` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`（当前支持 0.3.x；历史核验 `dsh-v0.2.3-alpha.1`，2026-11-22：完整门禁链 + profile 安装冒烟；当时 npm 依赖线：`@deepseek-ai/dsh` 0.1.5-rc.2）。peer `@deepseek-ai/dsh-skill-filesystem` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`；声明了 `engines.dsh` 时宿主只按该区间准入并忽略 peers。会话信封保留 ignorable 字段但仅用于存量日志读取兼容——Session.append 仍无法盖章，门控行为不变。 |
+| Harness | DeepSeek Harness `engines.dsh` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0`（当前支持 0.3.x；最新核验 `dsh-v0.3.0-rc.4`，2026-12-18：本地 provider build/typecheck/测试（devDeps 对齐 rc.4）+ verify-skill-pack 对 rc.4 宿主源核验；上次 npm profile 安装冒烟仍为 2026-11-22 的 `@deepseek-ai/dsh` 0.1.5-rc.2 线）。peer `@deepseek-ai/dsh-skill-filesystem` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`；声明了 `engines.dsh` 时宿主只按该区间准入并忽略 peers。会话信封保留 ignorable 字段但仅用于存量日志读取兼容——Session.append 仍无法盖章，门控行为不变。 |
 | Node | `^22.19.0 \|\| >=24.0.0`（DeepSeek Harness 运行时） |
 | 平台 | 任意（技能是内容；provider 是 host 插件） |
 | 模型 | 任意（技能经 `skill` 工具按需加载；`plugin_vet` 是确定性的） |

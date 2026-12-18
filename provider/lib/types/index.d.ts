@@ -38,77 +38,77 @@ export interface Config {
     vet?: VetConfigInput;
 }
 export declare const Config: z<Schemastery.ObjectS<NoInfer<{
-    watch: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-    language: z<"en" | "zh", "en" | "zh", Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-    skillsDir: z<string, string, Mode>;
+    watch: z<boolean, boolean, "defined">;
+    language: z<"en" | "zh", "en" | "zh", "defined">;
+    skillsDir: z<string, string, "plain">;
     vet: z<Schemastery.ObjectS<NoInfer<{
-        enable: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        timeoutMs: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFiles: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFileBytes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxExtractBytes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxDepNodes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFindingsPerCheck: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        userAgent: z<string, string, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        dataResponsibility: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        externalScanners: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+        enable: z<boolean, boolean, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxFiles: z<number, number, "defined">;
+        maxFileBytes: z<number, number, "defined">;
+        maxExtractBytes: z<number, number, "defined">;
+        maxDepNodes: z<number, number, "defined">;
+        maxFindingsPerCheck: z<number, number, "defined">;
+        userAgent: z<string, string, "defined">;
+        dataResponsibility: z<boolean, boolean, "defined">;
+        externalScanners: z<boolean, boolean, "defined">;
         gate: z<Schemastery.ObjectS<NoInfer<{
-            policy: z<"deny" | "warn", "deny" | "warn", Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+            policy: z<"deny" | "warn", "deny" | "warn", "defined">;
         }>>, Schemastery.ObjectT<NoInfer<{
-            policy: z<"deny" | "warn", "deny" | "warn", Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+            policy: z<"deny" | "warn", "deny" | "warn", "defined">;
         }>>, "plain">;
     }>>, Schemastery.ObjectT<NoInfer<{
-        enable: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        timeoutMs: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFiles: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFileBytes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxExtractBytes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxDepNodes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFindingsPerCheck: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        userAgent: z<string, string, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        dataResponsibility: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        externalScanners: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+        enable: z<boolean, boolean, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxFiles: z<number, number, "defined">;
+        maxFileBytes: z<number, number, "defined">;
+        maxExtractBytes: z<number, number, "defined">;
+        maxDepNodes: z<number, number, "defined">;
+        maxFindingsPerCheck: z<number, number, "defined">;
+        userAgent: z<string, string, "defined">;
+        dataResponsibility: z<boolean, boolean, "defined">;
+        externalScanners: z<boolean, boolean, "defined">;
         gate: z<Schemastery.ObjectS<NoInfer<{
-            policy: z<"deny" | "warn", "deny" | "warn", Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+            policy: z<"deny" | "warn", "deny" | "warn", "defined">;
         }>>, Schemastery.ObjectT<NoInfer<{
-            policy: z<"deny" | "warn", "deny" | "warn", Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+            policy: z<"deny" | "warn", "deny" | "warn", "defined">;
         }>>, "plain">;
     }>>, "plain">;
 }>>, Schemastery.ObjectT<NoInfer<{
-    watch: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-    language: z<"en" | "zh", "en" | "zh", Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-    skillsDir: z<string, string, Mode>;
+    watch: z<boolean, boolean, "defined">;
+    language: z<"en" | "zh", "en" | "zh", "defined">;
+    skillsDir: z<string, string, "plain">;
     vet: z<Schemastery.ObjectS<NoInfer<{
-        enable: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        timeoutMs: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFiles: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFileBytes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxExtractBytes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxDepNodes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFindingsPerCheck: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        userAgent: z<string, string, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        dataResponsibility: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        externalScanners: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+        enable: z<boolean, boolean, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxFiles: z<number, number, "defined">;
+        maxFileBytes: z<number, number, "defined">;
+        maxExtractBytes: z<number, number, "defined">;
+        maxDepNodes: z<number, number, "defined">;
+        maxFindingsPerCheck: z<number, number, "defined">;
+        userAgent: z<string, string, "defined">;
+        dataResponsibility: z<boolean, boolean, "defined">;
+        externalScanners: z<boolean, boolean, "defined">;
         gate: z<Schemastery.ObjectS<NoInfer<{
-            policy: z<"deny" | "warn", "deny" | "warn", Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+            policy: z<"deny" | "warn", "deny" | "warn", "defined">;
         }>>, Schemastery.ObjectT<NoInfer<{
-            policy: z<"deny" | "warn", "deny" | "warn", Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+            policy: z<"deny" | "warn", "deny" | "warn", "defined">;
         }>>, "plain">;
     }>>, Schemastery.ObjectT<NoInfer<{
-        enable: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        timeoutMs: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFiles: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFileBytes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxExtractBytes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxDepNodes: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        maxFindingsPerCheck: z<number, number, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        userAgent: z<string, string, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        dataResponsibility: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
-        externalScanners: z<boolean, boolean, Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+        enable: z<boolean, boolean, "defined">;
+        timeoutMs: z<number, number, "defined">;
+        maxFiles: z<number, number, "defined">;
+        maxFileBytes: z<number, number, "defined">;
+        maxExtractBytes: z<number, number, "defined">;
+        maxDepNodes: z<number, number, "defined">;
+        maxFindingsPerCheck: z<number, number, "defined">;
+        userAgent: z<string, string, "defined">;
+        dataResponsibility: z<boolean, boolean, "defined">;
+        externalScanners: z<boolean, boolean, "defined">;
         gate: z<Schemastery.ObjectS<NoInfer<{
-            policy: z<"deny" | "warn", "deny" | "warn", Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+            policy: z<"deny" | "warn", "deny" | "warn", "defined">;
         }>>, Schemastery.ObjectT<NoInfer<{
-            policy: z<"deny" | "warn", "deny" | "warn", Mode extends "volatile" | "volatile-defined" ? "volatile-defined" : "defined">;
+            policy: z<"deny" | "warn", "deny" | "warn", "defined">;
         }>>, "plain">;
     }>>, "plain">;
 }>>, "plain">;

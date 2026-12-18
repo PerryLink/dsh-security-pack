@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.0.6] - 2026-12-18
+
+### Changed
+
+- Compatibility: align both the root workspace and the published provider with DeepSeek Harness 0.3.0-rc.4. Provider `engines.dsh` and the two `@deepseek-ai/dsh-*` peer ranges append `|| >=0.3.0-0 <0.4.0-0`; devDependencies move to `0.3.0-rc.4` and the Cordis/Schemastery toolchain to `^4.2.1`/`^3.20.1`; `dshWorkshop.compatibility.dshVersions` adds `0.3.0-rc.4`; the provider lockfile is refreshed.
+- Root workspace: `devDependencies.@deepseek-ai/dsh-skill-filesystem` moves to `0.3.0-rc.4`, `dependencies.dsh-security-pack` advances to the currently published `3.0.5` (the 3.0.6 pin follows after the provider is published), `dshWorkshop.compatibility.dshVersions` adds `0.3.0-rc.4`, `minimumReleaseAgeExclude` gains `@deepseek-ai/*`, and the root lockfile is refreshed.
+- CI: `compat.yml` runs Node 24 and installs/probes DSH `0.3.0-rc.4` instead of `0.2.1-alpha.1`.
+- Verification: `verify/verify-skill-pack.mts` migrates to the 0.3.x session contract (`dsh-session-store` `Session.fromData` with the session-data provider) and mounts the required session-data/projection/working-directory services; the five README Harness rows record the 0.3.0-rc.4 verification, and version carriers sync to 3.0.6 via `scripts/bump-version.mjs`.
+
 ## [3.0.5] - 2026-11-26
 
 ### Fixed

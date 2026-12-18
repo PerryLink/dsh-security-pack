@@ -41,13 +41,19 @@
  *   20. the scan engine is zero-dependency (node: builtins and relative imports only)
  *   21. report redaction keeps secret-shaped fixture text out of rendered output
  *
- * The agent mocks carry the checkout's own SESSION_FORMAT_VERSION (2 on the
- * pinned ref, 3 on harness master), read live from the session module — see
- * resolveSessionFormatVersion() — so one script verifies both rulers.
+ * The agent mocks carry the checkout's own SESSION_FORMAT_VERSION (4 on the
+ * 0.3.x host line), read live from the session module - see
+ * resolveSessionFormatVersion(). Sessions are built through the 0.3.x
+ * contract: dsh-session-store Session.fromData over writable data created by
+ * the mounted dsh-session-data provider (the testkit MemorySessionDataService),
+ * never the removed Session.create() from dsh-session.
  *
- * Run: <checkout>\node_modules\.bin\tsx.CMD verify\verify-skill-pack.mts
- * Requires a local deepseek-harness checkout; the script resolves it relative
- * to its own location (Project/Plugins/<pack>/verify -> ../../../../).
+ * Run (0.3.x host): cd <checkout> && DSH_HARNESS_CHECKOUT=<checkout>
+ *   node_modules/.bin/tsx <pack>/verify/verify-skill-pack.mts
+ * Run from the checkout so tsx resolves its tsconfig path mappings (agent.ts
+ * imports the const enum FiberState from @deepseek-ai/cordis). The
+ * DSH_HARNESS_CHECKOUT override is required in the WSL layout; the default
+ * relative path assumes Project/Plugins/<pack>/verify -> ../../../../.
  */
 
 import assert from 'node:assert/strict'
@@ -80,30 +86,27 @@ const skillFilesystem = await harnessImport('packages/skill/skill-filesystem/src
 const toolSkill = await harnessImport('packages/skill/tool-skill/src/index.ts')
 const SystemPrompt = (await harnessImport('packages/core/system-prompt/src/index.ts')).default
 const ToolRuntime = (await harnessImport('packages/core/tools/src/index.ts')).default
+const NativeToolRegistry = await harnessImport('packages/core/tool-registry-native/src/index.ts')
 const agentMod = await harnessImport('packages/core/agent/src/index.ts')
 const AgentRegistry = agentMod.default
-// `Inbox` is a live class on the pinned ref and only an interface on master
-// (the class was dropped in favour of the agent-loop testkit's
-// unsupportedInbox()); keep the runtime value and let stubInbox() pick.
-const { agentEvents, Inbox } = agentMod
+const { agentEvents } = agentMod
 const sessionMod = await harnessImport('packages/core/session/src/index.ts')
-const { Session, SessionId } = sessionMod
+const { SessionId } = sessionMod
+const testkitMod = await harnessImport('packages/test-support/agent-loop-testkit/src/index.ts')
+const { createUnpublishedSession, MemorySessionDataService, provideWorkingDirectoryFixture, unsupportedInbox, unsupportedModel } = testkitMod
+const SessionProjectionRegistry = (await harnessImport('packages/session/session-projection/src/index.ts')).default
 // Dual-ruler brand: the pinned ref exports dsh-llm CallId, master renamed it
 // to ToolCallId; see call-id.ts. Do not import either name from the harness.
 const { CallId } = await import(new URL('./call-id.ts', import.meta.url).href)
 
 // ---------------------------------------------------------------------------
-// Session format version: read the checkout's own constant, never hardcode one
-// ruler. The pinned ref (d347e70390 = dsh-v0.1.3-alpha.1) stamps session
-// headers with SESSION_FORMAT_VERSION = 2 and harness master (>= 19d2e38480)
-// stamps 3; Session.create() rejects any header whose version differs from the
-// harness's own constant ("session header version must be N, got M"), so the
-// agent mocks below must carry whatever this checkout writes. Read the live
-// module export (the session package re-exports ./types.ts) and fail loud when
-// it is absent or not a version this script knows how to drive: a silently
-// wrong header would make every mock below throw.
+// Session format version: read the checkout's own constant, never hardcode one.
+// The 0.3.x host line (dsh-v0.3.0-rc.4) stamps session headers with
+// SESSION_FORMAT_VERSION = 4. Read the live module export and fail loud when it
+// is absent or not a version this script knows how to drive: a silently wrong
+// header would make every mock below throw.
 // ---------------------------------------------------------------------------
-const SUPPORTED_SESSION_FORMAT_VERSIONS: readonly number[] = [2, 3]
+const SUPPORTED_SESSION_FORMAT_VERSIONS: readonly number[] = [4]
 
 /** The checkout's live session header version; throws when absent or unsupported. */
 function resolveSessionFormatVersion(mod: Record<string, unknown>): number {
@@ -153,43 +156,51 @@ function check(name: string, fn: () => void | Promise<void>): () => Promise<void
   }
 }
 
-/**
- * Agent-stub inbox that satisfies both rulers. The pinned ref exports a live
- * `Inbox` class (a durable-splice projection); master dropped that class and
- * types `agent.inbox` as an interface, so its own tool-skill spec passes a
- * structural `unsupportedInbox()`. The skill tool never mutates the inbox, so
- * the structural stub's mutators throw, exactly like the official testkit.
- */
-function stubInbox(session: InstanceType<typeof Session>) {
-  if (typeof Inbox === 'function') {
-    return new Inbox(session, { inserted: () => {}, discarded: () => {}, claimed: () => {} })
-  }
-  const rejectMutation = (): never => { throw new Error('this verify Agent stub does not support Inbox mutations') }
-  return {
-    nextTurn: [], nextStep: [], clear: rejectMutation, append: rejectMutation, prepend: rejectMutation,
-    replace: rejectMutation, remove: rejectMutation, splice: rejectMutation,
-  }
-}
-
-/** Minimal agent mock, mirroring the official tool-skill spec's agentForCwd. */
-function agentForCwd(cwd: string) {
-  const id = SessionId(`verify-${cwd.replace(/[^a-zA-Z0-9]/g, '-')}`)
-  const session = Session.create(id, [], { version: SESSION_FORMAT_VERSION, id, isSeeded: false, createdAt: 0, cwd })
+/** Minimal agent mock, mirroring the official tool-skill spec's agentForCwd on 0.3.x. */
+async function agentForCwd(ctx: any, cwd: string) {
+  const id = SessionId('verify-' + cwd.replace(/[^a-zA-Z0-9]/g, '-'))
+  const session = await createUnpublishedSession(ctx, {
+    id,
+    seed: [],
+    header: { version: SESSION_FORMAT_VERSION, id, createdAt: 0, cwd, isSeeded: false },
+  })
   return {
     ctx: new Context(),
     id,
     options: {},
     session,
-    inbox: stubInbox(session),
+    model: unsupportedModel(),
+    inbox: unsupportedInbox(),
     status: 'idle',
     send: () => {},
     followup: () => {},
     steer: () => {},
     inject: () => { throw new Error('step-boundary catalog must not use agent.inject()') },
     cancel() {},
-    runMaintenance: task => task(new AbortController().signal),
+    runMaintenance: (task: any) => task(new AbortController().signal),
     whenIdle: () => Promise.resolve(),
   }
+}
+
+/** Mount the minimal real 0.3.x host stack the skill tool needs. */
+async function mountSkillTestContext(root: string, providerName: string) {
+  const ctx = new Context()
+  provideWorkingDirectoryFixture(ctx, PACK_DIR)
+  await ctx.plugin(MemorySessionDataService)
+  await ctx.plugin(SessionProjectionRegistry)
+  await ctx.plugin(SystemPrompt)
+  await ctx.plugin(ToolRuntime)
+  await ctx.plugin(NativeToolRegistry)
+  await ctx.plugin(AgentRegistry)
+  await ctx.plugin(SkillRegistry)
+  await ctx.plugin(skillFilesystem, {
+    includeDefaultRoots: false,
+    customSkillDirs: [root],
+    watch: false,
+    providerName,
+  })
+  await ctx.plugin(toolSkill)
+  return ctx
 }
 
 const catalogMax = 500
@@ -311,59 +322,35 @@ async function main(): Promise<void> {
 
     // --- 4/5. the real `skill` tool + real session catalog -------------------
     steps.push(check(`skill tool (${language}): ctx.tools.execute loads all ${SKILL_NAMES.length} skills`, async () => {
-      const toolCtx = new Context()
-      await toolCtx.plugin(SystemPrompt)
-      await toolCtx.plugin(ToolRuntime)
-      await toolCtx.plugin(AgentRegistry)
-      await toolCtx.plugin(SkillRegistry)
-      await toolCtx.plugin(skillFilesystem, {
-        includeDefaultRoots: false,
-        customSkillDirs: [root],
-        watch: false,
-        providerName: `verify-tool-${language}`,
-      })
-      await toolCtx.plugin(toolSkill)
-      const agent = agentForCwd(PACK_DIR)
+      const toolCtx = await mountSkillTestContext(root, 'verify-tool-' + language)
+      const agent = await agentForCwd(toolCtx, PACK_DIR)
       const signal = new AbortController().signal
       assert.ok(toolCtx.tools.get('skill', agent), 'skill tool must be registered')
-      for (const name of SKILL_NAMES) {
-        const result = await toolCtx.tools.execute({
+      const runSkill = async (name: string, id: string) => {
+        const batch = await toolCtx.tools.execute({
           signal,
-          callId: CallId(`verify-${language}-${name}`),
-          name: 'skill',
-          arguments: { name },
           agent,
+          calls: [{ type: 'tool-call', id: CallId(id), name: 'skill', arguments: JSON.stringify({ name }) }],
         })
-        assert.equal(result.isError, false, `skill tool failed for ${name}`)
+        return batch.results[0]!.result
+      }
+      for (const name of SKILL_NAMES) {
+        const result = await runSkill(name, 'verify-' + language + '-' + name)
+        assert.equal(result.isError, false, 'skill tool failed for ' + name)
         const text = (result.content[0] as { text?: string })?.text ?? ''
-        assert.ok(text.includes(`<skill_content name="${name}">`), `skill tool content missing ${name} frame`)
+        assert.ok(text.includes('<skill_content name="' + name + '">'), 'skill tool content missing ' + name + ' frame')
         assert.ok(text.includes('<skill_instructions>'))
         assert.ok(text.length > 500)
       }
-      const unknown = await toolCtx.tools.execute({
-        signal, callId: CallId(`verify-${language}-unknown`), name: 'skill', arguments: { name: 'does-not-exist' }, agent,
-      })
+      const unknown = await runSkill('does-not-exist', 'verify-' + language + '-unknown')
       assert.equal(unknown.isError, true)
-      const invalid = await toolCtx.tools.execute({
-        signal, callId: CallId(`verify-${language}-invalid`), name: 'skill', arguments: { name: 'Bad_Name' }, agent,
-      })
+      const invalid = await runSkill('Bad_Name', 'verify-' + language + '-invalid')
       assert.equal(invalid.isError, true)
     }))
 
     steps.push(check(`session catalog (${language}): name + description only, whenToUse excluded`, async () => {
-      const toolCtx = new Context()
-      await toolCtx.plugin(SystemPrompt)
-      await toolCtx.plugin(ToolRuntime)
-      await toolCtx.plugin(AgentRegistry)
-      await toolCtx.plugin(SkillRegistry)
-      await toolCtx.plugin(skillFilesystem, {
-        includeDefaultRoots: false,
-        customSkillDirs: [root],
-        watch: false,
-        providerName: `verify-catalog-${language}`,
-      })
-      await toolCtx.plugin(toolSkill)
-      const agent = agentForCwd(PACK_DIR)
+      const toolCtx = await mountSkillTestContext(root, 'verify-catalog-' + language)
+      const agent = await agentForCwd(toolCtx, PACK_DIR)
       const signal = new AbortController().signal
       const decision = await agentEvents(toolCtx, agent).waterfall(
         'agent/pre-step',
@@ -479,8 +466,12 @@ async function main(): Promise<void> {
       /** Mount a full context with both services the provider injects. */
       async function mountPlugin(config: Record<string, unknown> = {}) {
         const ctx = new Context()
+        provideWorkingDirectoryFixture(ctx, PACK_DIR)
+        await ctx.plugin(MemorySessionDataService)
+        await ctx.plugin(SessionProjectionRegistry)
         await ctx.plugin(SystemPrompt)
         await ctx.plugin(ToolRuntime)
+        await ctx.plugin(NativeToolRegistry)
         await ctx.plugin(AgentRegistry)
         await ctx.plugin(SkillRegistry)
         const fiber = await ctx.plugin(providerPlugin, config)
@@ -494,7 +485,7 @@ async function main(): Promise<void> {
       for (const s of zhListed) assert.equal(s.provider, 'skill-pack-security')
       const zhSpec = await zhCtx.skills.get('security-audit')
       assert.ok(zhSpec?.content.includes('安全审计总览'), 'default mount must publish the Chinese edition')
-      assert.ok(zhCtx.tools.get('plugin_vet', agentForCwd(PACK_DIR)), 'plugin_vet tool must be registered')
+      assert.ok(zhCtx.tools.get('plugin_vet', await agentForCwd(zhCtx, PACK_DIR)), 'plugin_vet tool must be registered')
 
       await zhFiber.dispose()
       assert.deepEqual((await zhCtx.skills.list()).map(s => s.name), [])
@@ -524,8 +515,12 @@ async function main(): Promise<void> {
       )
       // An explicit valid root still mounts.
       const explicitCtx = new Context()
+      provideWorkingDirectoryFixture(explicitCtx, PACK_DIR)
+      await explicitCtx.plugin(MemorySessionDataService)
+      await explicitCtx.plugin(SessionProjectionRegistry)
       await explicitCtx.plugin(SystemPrompt)
       await explicitCtx.plugin(ToolRuntime)
+      await explicitCtx.plugin(NativeToolRegistry)
       await explicitCtx.plugin(AgentRegistry)
       await explicitCtx.plugin(SkillRegistry)
       const explicitFiber = await explicitCtx.plugin(providerPlugin, { skillsDir: join(PACK_DIR, 'skills-en') })
@@ -672,22 +667,25 @@ async function main(): Promise<void> {
   /** Mount the provider with the real tools runtime and execute plugin_vet once. */
   async function vetOnce(args: Record<string, unknown>, config: Record<string, unknown> = { language: 'en' }): Promise<string> {
     const ctx = new Context()
+    provideWorkingDirectoryFixture(ctx, PACK_DIR)
+    await ctx.plugin(MemorySessionDataService)
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(SystemPrompt)
     await ctx.plugin(ToolRuntime)
+    await ctx.plugin(NativeToolRegistry)
     await ctx.plugin(AgentRegistry)
     await ctx.plugin(SkillRegistry)
     const providerPluginForVet = await import(new URL('../provider/src/index.ts', import.meta.url).href)
     await ctx.plugin(providerPluginForVet, config)
-    const agent = agentForCwd(PACK_DIR)
+    const agent = await agentForCwd(ctx, PACK_DIR)
     assert.ok(ctx.tools.get('plugin_vet', agent), 'plugin_vet tool must be registered')
-    const result = await ctx.tools.execute({
+    const batch = await ctx.tools.execute({
       signal: new AbortController().signal,
-      callId: CallId(`verify-vet-${Math.random().toString(36).slice(2)}`),
-      name: 'plugin_vet',
-      arguments: args,
       agent,
+      calls: [{ type: 'tool-call', id: CallId('verify-vet-' + Math.random().toString(36).slice(2)), name: 'plugin_vet', arguments: JSON.stringify(args) }],
     })
-    assert.equal(result.isError, false, `plugin_vet failed: ${(result.content[0] as { text?: string })?.text ?? JSON.stringify(result.content)}`)
+    const result = batch.results[0]!.result
+    assert.equal(result.isError, false, 'plugin_vet failed: ' + ((result.content[0] as { text?: string })?.text ?? JSON.stringify(result.content)))
     return (result.content[0] as { text?: string })?.text ?? ''
   }
 

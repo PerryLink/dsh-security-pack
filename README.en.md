@@ -247,7 +247,7 @@ Most-used keys:
 | `vet.maxFindingsPerCheck` | `12` | Findings cap per check |
 | `vet.dataResponsibility` | `true` | Run the data-responsibility review (disable per deployment) |
 | `vet.externalScanners` | `true` | Orchestrate `osv-scanner`/`npm audit` when their CLIs are present; `false` forces the built-in self-computed dependency scan |
-| `vet.userAgent` | `dsh-security-pack/3.0.5 (+https://github.com/PerryLink/dsh-security-pack)` | Fetch user-agent |
+| `vet.userAgent` | `dsh-security-pack/3.0.6 (+https://github.com/PerryLink/dsh-security-pack)` | Fetch user-agent |
 | `vet.gate.policy` | `warn` | Install gate: `warn` (non-blocking) or `deny` (block on FAIL) |
 
 </details>
@@ -337,7 +337,7 @@ The survey and query snapshot live in [`docs/ecosystem-conflict-check.md`](docs/
 
 | Surface | Status |
 |---|---|
-| Harness | DeepSeek Harness `engines.dsh` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` (current 0.3.x support; historical verification `dsh-v0.2.3-alpha.1`, 2026-11-22: full gate chain + profile install smoke; npm dependency line then: `@deepseek-ai/dsh` 0.1.5-rc.2). Peer `@deepseek-ai/dsh-skill-filesystem` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; when `engines.dsh` is declared the host admits the plugin from that range alone and ignores peers. The session envelope keeps its ignorable field for stored-log read compatibility only — Session.append still cannot stamp it, so audit-gate behavior is unchanged. |
+| Harness | DeepSeek Harness `engines.dsh` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0` (current 0.3.x support; latest verification `dsh-v0.3.0-rc.4`, 2026-12-18: local provider build/typecheck/tests on rc.4 devDependencies + verify-skill-pack against the rc.4 host sources; last recorded npm profile-install smoke: `@deepseek-ai/dsh` 0.1.5-rc.2, 2026-11-22). Peer `@deepseek-ai/dsh-skill-filesystem` = `>=0.1.2-rc.1 <0.2.0 \|\| >=0.1.5-alpha.1 <0.2.0 \|\| >=0.1.6-0 <0.2.0 \|\| >=0.1.7-0 <0.2.0 \|\| >=0.2.0-0 <0.4.0-0 \|\| >=0.2.1-0 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0`; when `engines.dsh` is declared the host admits the plugin from that range alone and ignores peers. The session envelope keeps its ignorable field for stored-log read compatibility only — Session.append still cannot stamp it, so audit-gate behavior is unchanged. |
 | Node | `^22.19.0 \|\| >=24.0.0` (the DeepSeek Harness runtime) |
 | Platforms | All (the skills are content; the provider is a host plugin) |
 | Model | Any (skills load on demand via the `skill` tool; `plugin_vet` is deterministic) |

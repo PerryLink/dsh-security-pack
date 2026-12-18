@@ -6,6 +6,7 @@
 # cold CI runner with ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION.
 minimumReleaseAgeExclude:
   - 'dsh-security-pack'
+  - '@deepseek-ai/*'
   - '@deepseek-ai/cosmokit@1.8.5 || 0.1.7-rc.2 || 0.2.1-alpha.1'
   - '@deepseek-ai/dsh-brand@0.1.7-alpha.2 || 0.1.7-rc.2 || 0.2.1-alpha.1'
   - '@deepseek-ai/dsh-fs@0.1.7-alpha.2 || 0.1.7-rc.2 || 0.2.1-alpha.1'
