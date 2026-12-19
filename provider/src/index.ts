@@ -29,6 +29,17 @@ import { buildVetTool } from './vet/tool.js'
 
 export const name = 'skill-pack-security'
 export const inject = ['skills', 'tools']
+export {
+  PIPELINE_ORDER,
+  SECURITY_LOCK_PATH,
+  assertSecurityPipelineOrder,
+  isWaiverActive,
+  detectSecurityRuleHits,
+  isProtectedSecurityLockPath,
+  hashMcpToolPin,
+  diffMcpToolPin,
+} from './v2-pipeline.js'
+export type { SecurityTier, ExpiringWaiver, McpToolSchemaSnapshot, ToolPinDiff } from './v2-pipeline.js'
 
 /** The skill language the provider publishes (and the plugin_vet report language). */
 export type PackLanguage = 'zh' | 'en'
