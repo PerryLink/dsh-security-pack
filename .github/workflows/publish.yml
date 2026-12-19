@@ -27,7 +27,7 @@ jobs:
           repository: deepseek-ai/deepseek-harness
           # Pinned for reproducible verification; bump in the same PR as any
           # peer-dependency change (mirrors verify.yml).
-          ref: d347e703908d0406b7a7ef80e3a0e594d86b2215
+          ref: 9e7a0955611d0ce6ad198b8b750cbb90ee1d120b
           path: harness
 
       - name: Set up pnpm
