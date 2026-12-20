@@ -26,6 +26,7 @@ import { resolveVetConfig } from './vet/config.js';
 import { buildVetTool } from './vet/tool.js';
 export const name = 'skill-pack-security';
 export const inject = ['skills', 'tools'];
+export { PIPELINE_ORDER, SECURITY_LOCK_PATH, assertSecurityPipelineOrder, isWaiverActive, detectSecurityRuleHits, isProtectedSecurityLockPath, hashMcpToolPin, diffMcpToolPin, } from './v2-pipeline.js';
 // Left un-annotated on purpose, matching the family's other providers: annotating
 // this `Schema<Config>` cannot typecheck under `exactOptionalPropertyTypes`, because
 // `.default()` makes a field's mode generic and the annotation then sees
@@ -47,7 +48,7 @@ export const Config = z.object({
         maxExtractBytes: z.natural().min(1024).max(512 * 1024 * 1024).default(64 * 1024 * 1024),
         maxDepNodes: z.natural().min(1).max(10000).default(600),
         maxFindingsPerCheck: z.natural().min(1).max(100).default(12),
-        userAgent: z.string().max(200).default('dsh-security-pack/3.0.6 (+https://github.com/PerryLink/dsh-security-pack)'),
+        userAgent: z.string().max(200).default('dsh-security-pack/3.0.8 (+https://github.com/PerryLink/dsh-security-pack)'),
         dataResponsibility: z.boolean().default(true),
         externalScanners: z.boolean().default(true),
         gate: z.object({

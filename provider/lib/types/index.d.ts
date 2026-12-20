@@ -22,6 +22,8 @@ import z from '@deepseek-ai/schemastery';
 import { type VetConfigInput } from './vet/config.js';
 export declare const name = "skill-pack-security";
 export declare const inject: string[];
+export { PIPELINE_ORDER, SECURITY_LOCK_PATH, assertSecurityPipelineOrder, isWaiverActive, detectSecurityRuleHits, isProtectedSecurityLockPath, hashMcpToolPin, diffMcpToolPin, } from './v2-pipeline.js';
+export type { SecurityTier, ExpiringWaiver, McpToolSchemaSnapshot, ToolPinDiff } from './v2-pipeline.js';
 /** The skill language the provider publishes (and the plugin_vet report language). */
 export type PackLanguage = 'zh' | 'en';
 /** plugin_vet gate policy: warn (default, non-blocking) or deny (blocks install on FAIL). */

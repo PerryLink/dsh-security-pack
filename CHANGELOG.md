@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+## [3.0.8] - 2026-12-20
+
+- Align release version carriers (VERSION, provider, skill metadata and README user-agent rows) to 3.0.8; fixes the 3.0.7 release whose carriers remained at 3.0.6.
+
+## [3.0.7] - 2026-12-20
+
+- Add v2 modules, tests and main-entry wiring.
+
 ## [3.0.6] - 2026-12-18
 
 ### Changed
@@ -92,12 +102,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Correct the release date in the previous section, which was stamped with the literal string `undefined` by the release stamper. No content or behaviour change; the version is bumped only because npm will not republish an existing version.
 
-
-## [Unreleased]
-
-## [3.0.7] - 2026-12-20
-
-- Add v2 modules, tests and main-entry wiring.
 
 ## [2.2.21] - 2026-10-05
 
