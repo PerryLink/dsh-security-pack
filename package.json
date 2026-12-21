@@ -2,7 +2,7 @@
   "name": "dsh-security-pack-workspace",
   "version": "3.0.8",
   "private": true,
-  "description": "Automated plugin supply-chain security gate for DeepSeek Harness (dsh): eight agent skills in Chinese and English editions teach the audit methodology, and the plugin_vet tool executes the pre-install gate (license / SBOM / commit pinning / malicious patterns / five-dimension risk card) with findings that cite the matching skill sections.",
+  "description": "Plugin supply-chain security gate for DeepSeek Harness: eight zh/en audit skills plus the plugin_vet pre-install gate (license, SBOM, commit pinning, malicious patterns, five-dimension risk card) with findings citing matching skill sections.",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
@@ -11,8 +11,8 @@
     "check:ci": "tsc -p tsconfig.check.ci.json"
   },
   "engines": {
-    "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.1.2-rc.1 <0.2.0 || >=0.1.5-alpha.1 <0.2.0 || >=0.1.6-0 <0.2.0 || >=0.1.7-0 <0.2.0 || >=0.2.0-0 <0.4.0-0 || >=0.2.1-0 <0.4.0-0 || >=0.2.2-0 <0.4.0-0 || >=0.2.3-0 <0.4.0-0"
+    "node": ">=24.9.0 <25",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
   },
   "packageManager": "pnpm@11.7.0",
   "keywords": [

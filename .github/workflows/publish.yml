@@ -38,7 +38,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           cache-dependency-path: harness/pnpm-lock.yaml
 
@@ -67,7 +67,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version: 22
+          node-version: 24
           # No registry-url on purpose: it writes an empty `_authToken` line into
           # .npmrc, and the registry then answers 404 on PUT instead of letting npm
           # perform the OIDC exchange. See the publish step below.

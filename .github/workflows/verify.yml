@@ -32,7 +32,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           cache-dependency-path: harness/pnpm-lock.yaml
 
@@ -100,7 +100,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version: 22
+          node-version: 24
           cache: pnpm
           cache-dependency-path: harness/pnpm-lock.yaml
 
@@ -145,7 +145,7 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Install provider (standalone)
         working-directory: provider
