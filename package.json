@@ -5,6 +5,7 @@
   "description": "Plugin supply-chain security gate for DeepSeek Harness: eight zh/en audit skills plus the plugin_vet pre-install gate (license, SBOM, commit pinning, malicious patterns, five-dimension risk card) with findings citing matching skill sections.",
   "license": "Apache-2.0",
   "type": "module",
+  "icon": "./icon.svg",
   "scripts": {
     "check:readmes": "node scripts/check-readme-sync.mjs",
     "check": "node scripts/typecheck-checkout.mjs",
@@ -16,7 +17,6 @@
   },
   "packageManager": "pnpm@11.7.0",
   "keywords": [
-    "dsh",
     "dsh-plugin",
     "deepseek-harness",
     "skill-pack",
