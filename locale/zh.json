@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "插件安全体检包",
+    "description": "DeepSeek Harness 插件供应链安全门禁：内置 8 套中英安全审计技能与安装前 plugin_vet 体检（许可证、SBOM、提交锁定、恶意模式与五维风险卡）。",
+    "detail": "README.md"
+  }
+}
