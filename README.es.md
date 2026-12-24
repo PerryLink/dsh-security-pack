@@ -109,6 +109,7 @@ A continuación se muestran las siete claves más comunes; consulta [docs/config
 - **Habilidades internas de auditoría personalizadas**: apunta `skillsDir` al directorio `SKILL.md` de tu equipo para combinar guías internas de seguridad con el escáner integrado `plugin_vet`.
 - **Puerta de cadena de suministro en CI**: invoca `plugin_vet` con `vet.gate.policy: deny` en comprobaciones de PR junto con `osv-scanner` o `npm audit` para bloquear plugins riesgosos antes del merge.
 - **Frontmatter compatible entre ecosistemas**: el frontmatter de `SKILL.md` (`name`, `description`, `whenToUse`) usa el subconjunto portable compartido con habilidades de Claude Code; todo el contenido es original.
+- **Prioridad de raíces de skills**: en conflictos de nombres, gana el rank menor: `project-dsh 100 < project-agents 200 < custom 300 < user-dsh 400 < user-agents 500`; custom 300 es la capa registrada por el plugin (como el `provider/` opcional), no una raíz de disco.
 
 ## Preguntas frecuentes
 

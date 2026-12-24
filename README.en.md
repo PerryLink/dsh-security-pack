@@ -109,6 +109,7 @@ The seven most common keys are shown below; see [docs/configuration.md](docs/con
 - **Custom Internal Audit Skills**: Point `skillsDir` to your team's `SKILL.md` directory to combine internal security playbooks with the built-in `plugin_vet` scanner.
 - **CI Supply-Chain Gate**: Invoke `plugin_vet` with `vet.gate.policy: deny` in PR checks alongside `osv-scanner` or `npm audit` to block risky plugin additions before merge.
 - **Cross-Ecosystem Skill Frontmatter**: `SKILL.md` frontmatter (`name`, `description`, `whenToUse`) uses the portable subset shared with Claude Code skills; all content is original.
+- **Skill-Root Priority**: lower rank wins same-name conflicts: `project-dsh 100 < project-agents 200 < custom 300 < user-dsh 400 < user-agents 500`; custom 300 is the plugin-registered layer (such as the optional `provider/`), not a disk root.
 
 ## FAQ
 

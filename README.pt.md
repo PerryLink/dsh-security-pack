@@ -109,6 +109,7 @@ As sete chaves mais comuns estão listadas abaixo; consulte [docs/configuration.
 - **Habilidades internas personalizadas de auditoria**: aponte `skillsDir` para o diretório `SKILL.md` da sua equipe para combinar playbooks internos de segurança com o scanner integrado `plugin_vet`.
 - **Gate de cadeia de suprimentos em CI**: invoque `plugin_vet` com `vet.gate.policy: deny` em verificações de PR junto com `osv-scanner` ou `npm audit` para bloquear plugins arriscados antes do merge.
 - **Frontmatter portável entre ecossistemas**: o frontmatter de `SKILL.md` (`name`, `description`, `whenToUse`) utiliza o subconjunto portável compartilhado com habilidades do Claude Code; todo o conteúdo é original.
+- **Prioridade de raízes de skills**: em conflitos de nomes, vence o rank menor: `project-dsh 100 < project-agents 200 < custom 300 < user-dsh 400 < user-agents 500`; custom 300 é a camada registrada pelo plugin (como o `provider/` opcional), não uma raiz de disco.
 
 ## Perguntas frequentes
 

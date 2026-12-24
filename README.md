@@ -109,6 +109,7 @@ dsh plugin --profile <name> add dsh-security-pack
 - **自定义组织内部审计技能**：将 `skillsDir` 指向团队自维护的 `SKILL.md` 目录，即可复用同一 `skill-pack-security` provider 与 `plugin_vet` 门禁。
 - **CI 供应链门禁**：在仓库 PR 或发布流水线中调用 `plugin_vet` 并设置 `vet.gate.policy: deny`，可与 `osv-scanner` / `npm audit` 协同作为合并前硬门禁。
 - **技能格式兼容**：`SKILL.md` frontmatter（`name` / `description` / `whenToUse`）兼容 Claude Code 技能公共子集，全部内容原创。
+- **技能根目录优先级**：同层重名时低 rank 胜：`project-dsh 100 < project-agents 200 < custom 300 < user-dsh 400 < user-agents 500`；custom 300 是插件注册层（如可选 `provider/`），不是磁盘根目录。
 
 ## FAQ
 
