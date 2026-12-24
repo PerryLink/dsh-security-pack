@@ -7,7 +7,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-security-pack/verify.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-security-pack/actions/workflows/verify.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE) [![dshfind](https://dshfind.com/api/badge/PerryLink/dsh-security-pack?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-security-pack?ref=badge) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/PerryLink/dsh-security-pack/badge)](https://securityscorecards.dev/viewer/?uri=github.com/PerryLink/dsh-security-pack)
 
 <!-- automd:compat -->
-DSH `>=0.2.0-0 <0.4.0-0` (latest verified `0.3.0-rc.4`) · Node `^22.19.0 || >=24.0.0` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek (legacy scoped package `@perrylink/dsh-skill-pack-security-provider` is deprecated)
+DSH `>=0.4.0-alpha.1 <0.5.0-0` (latest verified `0.4.0-alpha.1`) · Node `^22.19.0 || >=24.0.0` · Apache-2.0 · Community plugin, unaffiliated with DeepSeek (legacy scoped package `@perrylink/dsh-skill-pack-security-provider` is deprecated)
 <!-- /automd:compat -->
 
 ![dsh-security-pack real terminal run](docs/assets/dsh-security-pack-demo.gif)
@@ -99,7 +99,7 @@ The seven most common keys are shown below; see [docs/configuration.md](docs/con
 
 | Dimension | Requirement |
 |---|---|
-| DeepSeek Harness (`provider/` package) | `>=0.2.0-0 <0.4.0-0` (verified `0.1.2-rc.1` through `0.3.0-rc.4`) |
+| DeepSeek Harness (`provider/` package) | `>=0.4.0-alpha.1 <0.5.0-0` (verified `0.1.2-rc.1` through `0.4.0-alpha.1`) |
 | Node.js | `^22.19.0 \|\| >=24.0.0` |
 | Peer Dependencies | `@deepseek-ai/dsh-skill-filesystem`, `@deepseek-ai/dsh-tools` |
 | Lifecycle | Transactional profile-bundle install, activates on profile restart, supports `dispose` |

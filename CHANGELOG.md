@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [3.0.9] - 2026-12-24
+
+- Compatibility: align with DeepSeek Harness 0.4.0-alpha.1 (`dsh-v0.4.0-alpha.1`); refresh devDependencies/toolchain pins, append-only peer/engines clauses, and the five-language README verification stamps.
+
 ## [3.0.8] - 2026-12-20
 
 - Align release version carriers (VERSION, provider, skill metadata and README user-agent rows) to 3.0.8; fixes the 3.0.7 release whose carriers remained at 3.0.6.
