@@ -18,7 +18,7 @@
 | `vet.maxFindingsPerCheck` | `12` | 每项检查最多保留的发现条数 |
 | `vet.dataResponsibility` | `true` | 是否启用确定性数据责任审查（敏感 seam 监听、出站端点披露、描述-行为覆盖率、嵌入式注入载荷） |
 | `vet.externalScanners` | `true` | 检测到本机 `osv-scanner` 或 `npm audit` 时是否优先采用其漏洞输出，并在报告中标注来源 |
-| `vet.userAgent` | `dsh-security-pack/3.0.8 (+https://github.com/PerryLink/dsh-security-pack)` | 拉取 GitHub tarball 与仓库元数据时使用的 HTTP User-Agent |
+| `vet.userAgent` | `dsh-security-pack/3.0.9 (+https://github.com/PerryLink/dsh-security-pack)` | 拉取 GitHub tarball 与仓库元数据时使用的 HTTP User-Agent |
 | `vet.gate.policy` | `'warn'` | 安装前门禁策略：`warn`（FAIL 时输出警告但不阻断）或 `deny`（返回拒绝判定，由安装器或 CI 执行拦截） |
 
 ## Profile 配置示例

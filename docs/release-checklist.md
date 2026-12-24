@@ -2,18 +2,18 @@
 
 > 发布新版本时需要同步的位置，及发布流程。同步不一致会被 `verify/verify-skill-pack.mts`（第 1 项 + 第 11 项）在 CI 拦截。
 >
-> 教训：2.2.11 只改了 `provider/package.json` 与两个运行时 user-agent，漏了 `VERSION`、16 个 `SKILL.md` 与五语 README 的 `vet.userAgent` 行 —— Publish workflow 的 verify job 直接失败（`AssertionError: '2.2.11' !== '2.2.10'`），tag 打了但 npm 一个版本都没发出去。
+> 教训：2.2.11 只改了 `provider/package.json` 与两个运行时 user-agent，漏了 `VERSION`、16 个 `SKILL.md` 与 `vet.userAgent` 行（README v2.1 后已迁至 `docs/configuration.md`）—— Publish workflow 的 verify job 直接失败（`AssertionError: '2.2.11' !== '2.2.10'`），tag 打了但 npm 一个版本都没发出去。
 
 ## 版本号同步点 / Version sync points
 
 单一事实来源是仓库根目录的 `VERSION` 文件（Publish workflow 用它校验 tag：`tag="v$(cat VERSION)"`）。**一条命令**把所有载体从它派生：
 
 ```bash
-node scripts/bump-version.mjs 2.2.12   # 写入全部 26 个载体
+node scripts/bump-version.mjs 2.2.12   # 写入全部 22 个载体
 node scripts/bump-version.mjs --check  # 断言全部载体 == VERSION（CI/verify 调用）
 ```
 
-26 个载体（脚本按此清单读写，任一载体改名/缺失都会报错退出）：
+22 个载体（脚本按此清单读写，任一载体改名/缺失都会报错退出）：
 
 1. `VERSION`
 2. 根 `package.json`：`version`
@@ -21,7 +21,7 @@ node scripts/bump-version.mjs --check  # 断言全部载体 == VERSION（CI/veri
 4. `skills/<skill>/SKILL.md` 的 `metadata.version`（8 个中文技能）
 5. `skills-en/<skill>/SKILL.md` 的 `metadata.version`（8 个英文技能）
 6. `provider/src/index.ts`、`provider/src/vet/config.ts` 的 `userAgent` 默认值
-7. 五语 README 的 `vet.userAgent` 行
+7. `docs/configuration.md` 的 `vet.userAgent` 行
 
 根 `dependencies` 的 `dsh-security-pack` 钉号**不随发布 bump**：pnpm 11 在每次 `pnpm run` 前做依赖预检，根 lockfile 从 registry 解析该依赖，钉一个尚未发布的版本会让 `pnpm run check:readmes` 直接 `ERR_PNPM_NO_MATCHING_VERSION`。发布成功后按流程第 10 步用 `pnpm add` 同步钉号与 lockfile。
 

@@ -4,7 +4,9 @@
 
 ## [3.0.9] - 2026-12-24
 
-- Compatibility: align with DeepSeek Harness 0.4.0-alpha.1 (`dsh-v0.4.0-alpha.1`); refresh devDependencies/toolchain pins, append-only peer/engines clauses, and the five-language README verification stamps.
+- Compatibility: align with DeepSeek Harness 0.4.0-alpha.1 (`dsh-v0.4.0-alpha.1`); refresh the root and provider devDependencies/toolchain pins, append-only peer/engines clauses, and the five-language README verification stamps.
+- Provider: bump the published `dsh-security-pack` package to 3.0.9; move its devDependencies to `0.4.0-alpha.1`; append `|| >=0.4.0-alpha.1 <0.5.0-0` to `engines.dsh` and both `@deepseek-ai/dsh-*` peer ranges; add the T-host Cordis/Schemastery toolchain clauses and `0.4.0-alpha.1` to `dshWorkshop.compatibility.dshVersions`; refresh the lockfile.
+- Release tooling: align `scripts/bump-version.mjs` with the README v2.1 layout by tracking the `vet.userAgent` carrier in `docs/configuration.md` instead of the five README tables; sync VERSION, both package manifests, 16 skill metadata files, both runtime user-agent defaults, and the docs carrier to 3.0.9.
 
 ## [3.0.8] - 2026-12-20
 

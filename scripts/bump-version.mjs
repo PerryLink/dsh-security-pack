@@ -10,7 +10,8 @@
  * This script derives every mirror from that one input so a release cannot
  * leave a carrier behind — the 2.2.11 release updated provider/package.json
  * and the runtime user-agent but left VERSION, the 16 SKILL.md metadata and
- * the five README `vet.userAgent` rows at 2.2.10, which failed the Publish
+ * the `vet.userAgent` carrier (now in `docs/configuration.md`, formerly in the
+ * five READMEs) at 2.2.10, which failed the Publish
  * workflow's verify job with `AssertionError: '2.2.11' !== '2.2.10'` and
  * shipped no npm version at all.
  *
@@ -20,7 +21,7 @@
  *   3. provider/package.json               version
  *   4. skills/<name>/SKILL.md + skills-en/<name>/SKILL.md  metadata.version (16 files)
  *   5. provider/src/index.ts, provider/src/vet/config.ts   user-agent default
- *   6. README.md + README.{en,es,pt,hi}.md   vet.userAgent table rows
+ *   6. docs/configuration.md                vet.userAgent table row
  *
  * NOT a carrier: the root `dependencies["dsh-security-pack"]`
  * pin. pnpm 11 runs a dependency-status check before every `pnpm run`, and the
@@ -39,13 +40,13 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const SKILL_ROOTS = ['skills', 'skills-en']
-const READMES = ['README.md', 'README.en.md', 'README.es.md', 'README.pt.md', 'README.hi.md']
+const CARRIER_DOCS = ['docs/configuration.md']
 const PROVIDER = 'dsh-security-pack'
 const UA_PREFIX = 'dsh-security-pack/'
 const UA_FILES = [
   'provider/src/index.ts',
   'provider/src/vet/config.ts',
-  ...READMES,
+  ...CARRIER_DOCS,
 ]
 
 const SEMVER = /^\d+\.\d+\.\d+$/
