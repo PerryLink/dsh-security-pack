@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Release tooling: after the provider 3.0.9 npm publish, refresh the root workspace dependency pin `dsh-security-pack` from 3.0.5 to 3.0.9 and the root lockfile (release-checklist step 10). No source or provider changes.
+
 ## [3.0.9] - 2026-12-24
 
 - Compatibility: align with DeepSeek Harness 0.4.0-alpha.1 (`dsh-v0.4.0-alpha.1`); refresh the root and provider devDependencies/toolchain pins, append-only peer/engines clauses, and the five-language README verification stamps.
