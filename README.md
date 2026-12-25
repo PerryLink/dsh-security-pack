@@ -7,7 +7,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-security-pack/verify.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-security-pack/actions/workflows/verify.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE) [![dshfind](https://dshfind.com/api/badge/PerryLink/dsh-security-pack?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-security-pack?ref=badge) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/PerryLink/dsh-security-pack/badge)](https://securityscorecards.dev/viewer/?uri=github.com/PerryLink/dsh-security-pack)
 
 <!-- automd:compat -->
-DSH `>=0.2.0-0 <0.4.0-0`（最新已验证 `0.3.0-rc.4`）· Node `^22.19.0 || >=24.0.0` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关（原 scoped 包 `@perrylink/dsh-skill-pack-security-provider` 已弃用）
+DSH `>=0.2.0-0 <0.5.0-0`（最新已验证 `0.3.0-rc.4`）· Node `^22.19.0 || >=24.0.0` · Apache-2.0 · 社区插件，与 DeepSeek 官方无关（原 scoped 包 `@perrylink/dsh-skill-pack-security-provider` 已弃用）
 <!-- /automd:compat -->
 
 ![dsh-security-pack 真实终端运行](docs/assets/dsh-security-pack-demo.gif)
@@ -99,7 +99,7 @@ dsh plugin --profile <name> add dsh-security-pack
 
 | 维度 | 要求 |
 |---|---|
-| DeepSeek Harness（发布包 `provider/`） | `>=0.2.0-0 <0.4.0-0`（已验证 `0.1.2-rc.1` 至 `0.3.0-rc.4`） |
+| DeepSeek Harness（发布包 `provider/`） | `>=0.2.0-0 <0.5.0-0`（已验证 `0.1.2-rc.1` 至 `0.3.0-rc.4`） |
 | Node.js | `^22.19.0 \|\| >=24.0.0` |
 | 依赖插件 | `@deepseek-ai/dsh-skill-filesystem`、`@deepseek-ai/dsh-tools` |
 | 生命周期 | 事务式 profile-bundle 安装，重启 profile 生效，支持 `dispose` 清理 |

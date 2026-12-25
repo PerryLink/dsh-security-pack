@@ -7,7 +7,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/PerryLink/dsh-security-pack/verify.yml?branch=main&label=CI&style=flat-square&labelColor=2B3245)](https://github.com/PerryLink/dsh-security-pack/actions/workflows/verify.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE) [![dshfind](https://dshfind.com/api/badge/PerryLink/dsh-security-pack?metric=downloads)](https://dshfind.com/plugins/PerryLink/dsh-security-pack?ref=badge) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/PerryLink/dsh-security-pack/badge)](https://securityscorecards.dev/viewer/?uri=github.com/PerryLink/dsh-security-pack)
 
 <!-- automd:compat -->
-DSH `>=0.2.0-0 <0.4.0-0` (अंतिम सत्यापित `0.3.0-rc.4`) · Node `^22.19.0 || >=24.0.0` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से असंबद्ध (पुराना स्कोप्ड पैकेज `@perrylink/dsh-skill-pack-security-provider` बंद किया गया है)
+DSH `>=0.2.0-0 <0.5.0-0` (अंतिम सत्यापित `0.3.0-rc.4`) · Node `^22.19.0 || >=24.0.0` · Apache-2.0 · सामुदायिक प्लगइन, DeepSeek से असंबद्ध (पुराना स्कोप्ड पैकेज `@perrylink/dsh-skill-pack-security-provider` बंद किया गया है)
 <!-- /automd:compat -->
 
 ![dsh-security-pack का वास्तविक टर्मिनल रन](docs/assets/dsh-security-pack-demo.gif)
@@ -99,7 +99,7 @@ Cordis स्टार्टअप पर, `provider/` चुने गए भ�
 
 | आयाम | आवश्यकता |
 |---|---|
-| DeepSeek Harness (`provider/` पैकेज) | `>=0.2.0-0 <0.4.0-0` (`0.1.2-rc.1` से `0.3.0-rc.4` तक सत्यापित) |
+| DeepSeek Harness (`provider/` पैकेज) | `>=0.2.0-0 <0.5.0-0` (`0.1.2-rc.1` से `0.3.0-rc.4` तक सत्यापित) |
 | Node.js | `^22.19.0 \|\| >=24.0.0` |
 | पीयर निर्भरताएँ | `@deepseek-ai/dsh-skill-filesystem`, `@deepseek-ai/dsh-tools` |
 | जीवनचक्र | ट्रांज़ैक्शनल प्रोफ़ाइल-बंडल इंस्टॉल, प्रोफ़ाइल पुनरारंभ पर सक्रिय, `dispose` समर्थित |
