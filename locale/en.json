@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Plugin Security Inspection Pack",
+    "description": "DeepSeek Harness plugin supply-chain security gate: 8 bilingual security audit skills plus pre-install plugin_vet inspection (license, SBOM, commit pinning, malicious patterns, and 5-axis risk card).",
+    "detail": "README.md"
+  }
+}
