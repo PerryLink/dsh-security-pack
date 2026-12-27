@@ -138,6 +138,8 @@ function resolveSkillsRoot(skillsDir: string | undefined, language: PackLanguage
 
 /** Register the packaged skills directory as a custom-root provider. */
 export function apply(ctx: Context, config: Config = {}): void {
+  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
+  if (fiberSignal?.aborted) return
   const skillsRoot = resolveSkillsRoot(config.skillsDir, config.language ?? 'zh')
   ctx.effect(function* () {
     yield ctx.skills.registerProvider(control => new FileSystemSkillProvider(ctx, control, {
@@ -146,12 +148,12 @@ export function apply(ctx: Context, config: Config = {}): void {
       customSkillDirs: [skillsRoot],
       watch: config.watch ?? false,
     }))
-  })
+  }, 'skill-pack-security: skills provider')
 
   const vet = resolveVetConfig(config.vet)
   if (vet.enable) {
     ctx.effect(function* () {
-      yield ctx.tools.register(buildVetTool(vet, config.language ?? 'zh'))
-    })
+      yield ctx.tools.register(buildVetTool(vet, config.language ?? 'zh', fiberSignal))
+    }, 'skill-pack-security: plugin_vet tool')
   }
 }

@@ -132,10 +132,11 @@ function textBlock(text) {
  * @param config - resolved vet configuration (defaults already applied).
  * @param lang - report language, driven by the plugin's `language` config.
  */
-export function buildVetTool(config, lang) {
+export function buildVetTool(config, lang, fiberSignal) {
     return defineTool({
         name: 'plugin_vet',
         description: 'Supply-chain security gate for DSH plugin repositories/packages. Scans a target (GitHub `owner/repo[@ref]`, an `npm:name@version` package, or a local path) and returns a five-dimension risk report: license, source, dependencies, build scripts, maintenance. Checks: LICENSE/SPDX detection (missing/unknown/NOASSERTION flagged), SBOM dependency tree, 40-hex commit pinning of install references, dangerous postinstall/preinstall scripts, network-exfiltration domains, obfuscated code, source trust signals, maintenance status, and the data-responsibility review (ungated sensitive-seam hooks, undisclosed outbound endpoints, description-behavior coverage, embedded instruction-override payloads in shipped text). Each finding cites the matching dsh-security-pack skill section for a manual deep-dive. Use it BEFORE installing any plugin (`dsh plugin add`); a FAIL verdict warns or blocks depending on the configured gate policy (default warn). Read-only: never modifies the target. Respects timeouts; bounded network use.',
+        isConcurrencySafe: () => true,
         parameters: {
             target: {
                 type: 'string',
@@ -163,7 +164,9 @@ export function buildVetTool(config, lang) {
         },
         timeoutMs: Math.max(config.timeoutMs * 4 + 5000, 30000),
         async execute(args, exec) {
-            return await runVet({ target: args.target, ref: args.ref, checks: args.checks, policy: args.policy }, config, lang, exec.signal);
+            const signals = [fiberSignal, exec.signal].filter((s) => s !== undefined);
+            const signal = signals.length > 1 && typeof AbortSignal.any === 'function' ? AbortSignal.any(signals) : exec.signal;
+            return await runVet({ target: args.target, ref: args.ref, checks: args.checks, policy: args.policy }, config, lang, signal);
         },
         presentCall(args) {
             return { card: 'generic', kind: 'search', title: `plugin_vet ${args.target}`, rawInput: { target: args.target } };

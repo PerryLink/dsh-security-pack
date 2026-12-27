@@ -13,4 +13,4 @@ import type { Lang } from './skills.js';
  * @param config - resolved vet configuration (defaults already applied).
  * @param lang - report language, driven by the plugin's `language` config.
  */
-export declare function buildVetTool(config: VetConfig, lang: Lang): import("@deepseek-ai/dsh-tools").ToolDefinition;
+export declare function buildVetTool(config: VetConfig, lang: Lang, fiberSignal?: AbortSignal): import("@deepseek-ai/dsh-tools").ToolDefinition;
