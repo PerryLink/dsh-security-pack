@@ -16,6 +16,7 @@
     "directory": "provider"
   },
   "files": [
+    "lib",
     "lib/**/*.js",
     "lib/types/**/*.d.ts",
     "pack/**",
