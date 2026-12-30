@@ -45,10 +45,40 @@ export class VetFetchError extends Error {
   }
 }
 
-/** Compose the caller signal with the cooperative timeout. */
-function combinedSignal(options: FetchOptions): AbortSignal {
-  const timeout = AbortSignal.timeout(options.timeoutMs)
-  return options.signal === undefined ? timeout : AbortSignal.any([options.signal, timeout])
+/** Compose the caller signal with the cooperative timeout without listener leaks. */
+function createCombinedSignal(options: FetchOptions): { signal: AbortSignal; dispose: () => void } {
+  const controller = new AbortController()
+  const onParentAbort = () => {
+    if (!controller.signal.aborted) {
+      controller.abort(options.signal?.reason)
+    }
+  }
+  if (options.signal !== undefined) {
+    if (options.signal.aborted) {
+      controller.abort(options.signal.reason)
+    } else {
+      options.signal.addEventListener('abort', onParentAbort, { once: true })
+    }
+  }
+  const timer = setTimeout(() => {
+    if (!controller.signal.aborted) {
+      const err = new Error(`request timed out after ${options.timeoutMs}ms`)
+      err.name = 'TimeoutError'
+      controller.abort(err)
+    }
+  }, options.timeoutMs)
+  if (typeof timer === 'object' && timer !== null && 'unref' in timer) {
+    ;(timer as { unref: () => void }).unref()
+  }
+  return {
+    signal: controller.signal,
+    dispose: () => {
+      clearTimeout(timer)
+      if (options.signal !== undefined) {
+        options.signal.removeEventListener('abort', onParentAbort)
+      }
+    },
+  }
 }
 
 /** Map a fetch rejection into a classified VetFetchError. */
@@ -66,80 +96,90 @@ function classify(error: unknown): VetFetchError {
 
 /** Fetch a text body with size cap. */
 export async function fetchText(url: string, options: FetchOptions): Promise<FetchedText> {
-  let response: Response
+  const combined = createCombinedSignal(options)
   try {
-    response = await fetch(url, {
-      signal: combinedSignal(options),
-      headers: { 'user-agent': options.userAgent, accept: 'application/json, text/plain, */*' },
-      redirect: 'follow',
-    })
-  } catch (error) {
-    throw classify(error)
-  }
-  if (!response.ok) {
-    throw new VetFetchError('http', `HTTP ${response.status} for ${url}`)
-  }
-  const reader = response.body?.getReader()
-  if (reader === undefined) {
-    return { status: response.status, text: await response.text(), truncated: false }
-  }
-  const chunks: Uint8Array[] = []
-  let bytes = 0
-  let truncated = false
-  try {
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      bytes += value.byteLength
-      if (bytes > options.maxBytes) {
-        truncated = true
-        await reader.cancel()
-        break
-      }
-      chunks.push(value)
+    let response: Response
+    try {
+      response = await fetch(url, {
+        signal: combined.signal,
+        headers: { 'user-agent': options.userAgent, accept: 'application/json, text/plain, */*' },
+        redirect: 'follow',
+      })
+    } catch (error) {
+      throw classify(error)
     }
-  } catch (error) {
-    throw classify(error)
+    if (!response.ok) {
+      throw new VetFetchError('http', `HTTP ${response.status} for ${url}`)
+    }
+    const reader = response.body?.getReader()
+    if (reader === undefined) {
+      return { status: response.status, text: await response.text(), truncated: false }
+    }
+    const chunks: Uint8Array[] = []
+    let bytes = 0
+    let truncated = false
+    try {
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        bytes += value.byteLength
+        if (bytes > options.maxBytes) {
+          truncated = true
+          await reader.cancel()
+          break
+        }
+        chunks.push(value)
+      }
+    } catch (error) {
+      throw classify(error)
+    }
+    const buffer = Buffer.concat(chunks)
+    return { status: response.status, text: buffer.toString('utf8'), truncated }
+  } finally {
+    combined.dispose()
   }
-  const buffer = Buffer.concat(chunks)
-  return { status: response.status, text: buffer.toString('utf8'), truncated }
 }
 
 /** Fetch a binary body with size cap (tarballs). */
 export async function fetchBuffer(url: string, options: FetchOptions): Promise<FetchedBuffer> {
-  let response: Response
+  const combined = createCombinedSignal(options)
   try {
-    response = await fetch(url, {
-      signal: combinedSignal(options),
-      headers: { 'user-agent': options.userAgent },
-      redirect: 'follow',
-    })
-  } catch (error) {
-    throw classify(error)
-  }
-  if (!response.ok) {
-    throw new VetFetchError('http', `HTTP ${response.status} for ${url}`)
-  }
-  const reader = response.body?.getReader()
-  if (reader === undefined) {
-    const buffer = new Uint8Array(await response.arrayBuffer())
-    return { status: response.status, buffer, truncated: buffer.byteLength > options.maxBytes }
-  }
-  const chunks: Uint8Array[] = []
-  let bytes = 0
-  try {
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      bytes += value.byteLength
-      if (bytes > options.maxBytes) {
-        await reader.cancel()
-        throw new VetFetchError('too-large', `response exceeds the ${options.maxBytes} byte cap`)
-      }
-      chunks.push(value)
+    let response: Response
+    try {
+      response = await fetch(url, {
+        signal: combined.signal,
+        headers: { 'user-agent': options.userAgent },
+        redirect: 'follow',
+      })
+    } catch (error) {
+      throw classify(error)
     }
-  } catch (error) {
-    throw classify(error)
+    if (!response.ok) {
+      throw new VetFetchError('http', `HTTP ${response.status} for ${url}`)
+    }
+    const reader = response.body?.getReader()
+    if (reader === undefined) {
+      const buffer = new Uint8Array(await response.arrayBuffer())
+      return { status: response.status, buffer, truncated: buffer.byteLength > options.maxBytes }
+    }
+    const chunks: Uint8Array[] = []
+    let bytes = 0
+    try {
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        bytes += value.byteLength
+        if (bytes > options.maxBytes) {
+          await reader.cancel()
+          throw new VetFetchError('too-large', `response exceeds the ${options.maxBytes} byte cap`)
+        }
+        chunks.push(value)
+      }
+    } catch (error) {
+      throw classify(error)
+    }
+    return { status: response.status, buffer: Buffer.concat(chunks), truncated: false }
+  } finally {
+    combined.dispose()
   }
-  return { status: response.status, buffer: Buffer.concat(chunks), truncated: false }
 }

@@ -146,7 +146,7 @@ export function buildVetTool(config: VetConfig, lang: Lang, fiberSignal?: AbortS
   return defineTool({
     name: 'plugin_vet',
     description:
-      'Supply-chain security gate for DSH plugin repositories/packages. Scans a target (GitHub `owner/repo[@ref]`, an `npm:name@version` package, or a local path) and returns a five-dimension risk report: license, source, dependencies, build scripts, maintenance. Checks: LICENSE/SPDX detection (missing/unknown/NOASSERTION flagged), SBOM dependency tree, 40-hex commit pinning of install references, dangerous postinstall/preinstall scripts, network-exfiltration domains, obfuscated code, source trust signals, maintenance status, and the data-responsibility review (ungated sensitive-seam hooks, undisclosed outbound endpoints, description-behavior coverage, embedded instruction-override payloads in shipped text). Each finding cites the matching dsh-security-pack skill section for a manual deep-dive. Use it BEFORE installing any plugin (`dsh plugin add`); a FAIL verdict warns or blocks depending on the configured gate policy (default warn). Read-only: never modifies the target. Respects timeouts; bounded network use.',
+      'Supply-chain security gate for DSH plugin repositories/packages. Scans a target (GitHub `owner/repo[@ref]`, an `npm:name@version` package, or a local path) and returns a five-dimension risk…',
     isConcurrencySafe: () => true,
     parameters: {
       target: {
@@ -175,14 +175,34 @@ export function buildVetTool(config: VetConfig, lang: Lang, fiberSignal?: AbortS
     },
     timeoutMs: Math.max(config.timeoutMs * 4 + 5000, 30000),
     async execute(args, exec) {
-      const signals = [fiberSignal, exec.signal].filter((s): s is AbortSignal => s !== undefined)
-      const signal = signals.length > 1 && typeof AbortSignal.any === 'function' ? AbortSignal.any(signals) : exec.signal
-      return await runVet(
-        { target: args.target, ref: args.ref, checks: args.checks, policy: args.policy },
-        config,
-        lang,
-        signal,
-      )
+      if (fiberSignal === undefined || exec.signal === undefined || fiberSignal === exec.signal) {
+        return await runVet(
+          { target: args.target, ref: args.ref, checks: args.checks, policy: args.policy },
+          config,
+          lang,
+          exec.signal ?? fiberSignal,
+        )
+      }
+      const controller = new AbortController()
+      const onFiberAbort = () => controller.abort(fiberSignal.reason)
+      const onExecAbort = () => controller.abort(exec.signal.reason)
+      if (fiberSignal.aborted) controller.abort(fiberSignal.reason)
+      else if (exec.signal.aborted) controller.abort(exec.signal.reason)
+      else {
+        fiberSignal.addEventListener('abort', onFiberAbort, { once: true })
+        exec.signal.addEventListener('abort', onExecAbort, { once: true })
+      }
+      try {
+        return await runVet(
+          { target: args.target, ref: args.ref, checks: args.checks, policy: args.policy },
+          config,
+          lang,
+          controller.signal,
+        )
+      } finally {
+        fiberSignal.removeEventListener('abort', onFiberAbort)
+        exec.signal.removeEventListener('abort', onExecAbort)
+      }
     },
     presentCall(args) {
       return { card: 'generic', kind: 'search', title: `plugin_vet ${args.target}`, rawInput: { target: args.target } }

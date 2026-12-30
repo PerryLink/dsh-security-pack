@@ -138,8 +138,9 @@ function resolveSkillsRoot(skillsDir: string | undefined, language: PackLanguage
 
 /** Register the packaged skills directory as a custom-root provider. */
 export function apply(ctx: Context, config: Config = {}): void {
-  const fiberSignal = (ctx as { fiber?: { signal?: AbortSignal } }).fiber?.signal
-  if (fiberSignal?.aborted) return
+  const fiber = (ctx as { fiber?: { isDisposed?: boolean; signal?: AbortSignal } }).fiber
+  const fiberSignal = fiber?.signal
+  if (fiber?.isDisposed || fiberSignal?.aborted) return
   const skillsRoot = resolveSkillsRoot(config.skillsDir, config.language ?? 'zh')
   ctx.effect(function* () {
     yield ctx.skills.registerProvider(control => new FileSystemSkillProvider(ctx, control, {

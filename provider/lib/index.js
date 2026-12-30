@@ -104,8 +104,9 @@ function resolveSkillsRoot(skillsDir, language) {
 }
 /** Register the packaged skills directory as a custom-root provider. */
 export function apply(ctx, config = {}) {
-    const fiberSignal = ctx.fiber?.signal;
-    if (fiberSignal?.aborted)
+    const fiber = ctx.fiber;
+    const fiberSignal = fiber?.signal;
+    if (fiber?.isDisposed || fiberSignal?.aborted)
         return;
     const skillsRoot = resolveSkillsRoot(config.skillsDir, config.language ?? 'zh');
     ctx.effect(function* () {
