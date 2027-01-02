@@ -1,6 +1,6 @@
 {
   "name": "dsh-security-pack-workspace",
-  "version": "3.0.9",
+  "version": "3.0.10",
   "private": true,
   "description": "Plugin supply-chain security gate for DeepSeek Harness: eight zh/en audit skills plus the plugin_vet pre-install gate (license, SBOM, commit pinning, malicious patterns, five-dimension risk card) with findings citing matching skill sections.",
   "license": "Apache-2.0",
