@@ -2,7 +2,10 @@
 
 ## [Unreleased]
 
+## [3.0.10] - 2027-01-02
+
 - Release tooling: after the provider 3.0.9 npm publish, refresh the root workspace dependency pin `dsh-security-pack` from 3.0.5 to 3.0.9 and the root lockfile (release-checklist step 10). No source or provider changes.
+- Docs: standardize the 11-language READMEs with version-sync lines and the 11-language documentation gate; bump the skill pack to 3.0.10 via the 22-carrier release script.
 
 ## [3.0.9] - 2026-12-24
 
