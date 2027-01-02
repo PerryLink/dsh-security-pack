@@ -8,7 +8,7 @@
   "icon": "./icon.svg",
   "scripts": {
     "check:readmes": "node scripts/check-readme-sync.mjs",
-    "check": "node scripts/typecheck-checkout.mjs",
+    "check": "node scripts/typecheck-checkout.mjs && pnpm run check:readmes",
     "check:ci": "tsc -p tsconfig.check.ci.json"
   },
   "engines": {

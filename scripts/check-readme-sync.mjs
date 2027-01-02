@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Bilingual README sync gate (v2.1): README.md (zh) is the source of truth,
-// and README.en.md (en) must carry the same number of `## ` sections and the
-// same configuration-table keys.
+// 11-language README sync gate: README.md (zh) is the source of truth; all 11
+// standard hyphenated READMEs must share the same `## ` section count, the same
+// configuration-table keys, the DSH install command, and the canonical 11-lang switcher.
 import { readFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,18 +9,28 @@ import { fileURLToPath } from 'node:url'
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const LANGUAGES = [
   ['README.md', 'zh'],
-  ['README.en.md', 'en'],
-  ['README.es.md', 'es'],
-  ['README.pt.md', 'pt'],
-  ['README.hi.md', 'hi'],
+  ['README-zh-TW.md', 'zh-TW'],
+  ['README-en.md', 'en'],
+  ['README-ja.md', 'ja'],
+  ['README-ko.md', 'ko'],
+  ['README-hi.md', 'hi'],
+  ['README-es.md', 'es'],
+  ['README-pt.md', 'pt'],
+  ['README-fr.md', 'fr'],
+  ['README-de.md', 'de'],
+  ['README-ru.md', 'ru'],
 ]
+const REQUIRED_FILES = LANGUAGES.map(([file]) => file)
+const INSTALL_COMMAND = 'dsh plugin --profile <name> add dsh-security-pack'
 
 const headingsOf = (text) => text.split(/\r?\n/u)
   .map(line => /^##\s+(.+)$/u.exec(line)?.[1]?.trim())
   .filter((heading) => heading !== undefined)
 
-const CONFIG_HEADING = /^##\s+(?:Configuration|配置|Configuración|Configuração|कॉन्फ़िगरेशन)\s*$/u
-const HEADER_KEYS = new Set(['Key', '键', 'Clave', 'Chave', 'कुंजी'])
+const CONFIG_HEADING = /^##\s+(?:Configuration|配置|設定|설정|Configuración|Configuração|Konfiguration|Конфигурация|कॉन्फ़िगरेशन)\s*$/u
+const HEADER_KEYS = new Set([
+  'Key', '键', '鍵', 'キー', '키', 'Clave', 'Chave', 'Clé', 'Schlüssel', 'Ключ', 'कुंजी',
+])
 const configKeysOf = (text) => {
   const lines = text.split(/\r?\n/u)
   const start = lines.findIndex(line => CONFIG_HEADING.test(line))
@@ -36,10 +46,15 @@ const configKeysOf = (text) => {
     if (cells.length < 2) continue
     const key = cells[1]
     if (key === '' || HEADER_KEYS.has(key)) continue
-    if (/^-+$/u.test(key)) continue
+    if (/^[:\-\s]+$/u.test(key)) continue
     keys.push(key)
   }
   return keys
+}
+
+const extractSwitcherTargets = (text) => {
+  const matches = [...text.matchAll(/\((README(?:-[a-zA-Z-]+)?\.md)\)/gu)]
+  return new Set(matches.map(match => match[1]))
 }
 
 const failures = []
@@ -65,6 +80,15 @@ for (const [file, label] of LANGUAGES) {
   if (headings.length !== refHeadings.length) {
     failures.push(`${file}: ${headings.length} headings, expected ${refHeadings.length}`)
   }
+  if (!text.includes(INSTALL_COMMAND)) {
+    failures.push(`${file}: missing install command "${INSTALL_COMMAND}"`)
+  }
+  const switcherTargets = extractSwitcherTargets(text)
+  for (const requiredTarget of REQUIRED_FILES) {
+    if (!switcherTargets.has(requiredTarget)) {
+      failures.push(`${file}: switcher missing link to ${requiredTarget}`)
+    }
+  }
   const keys = configKeysOf(text)
   if (keys.length !== refKeys.length) {
     failures.push(`${file}: ${keys.length} config keys, expected ${refKeys.length}`)
@@ -82,4 +106,4 @@ if (failures.length > 0) {
   for (const failure of failures) console.error(`  - ${failure}`)
   process.exit(1)
 }
-console.log(`readme-sync: all ${LANGUAGES.length} READMEs share ${refHeadings.length} sections and ${refKeys.length} config keys`)
+console.log(`readme-sync: all ${LANGUAGES.length} READMEs share ${refHeadings.length} sections, the install command, and ${refKeys.length} config keys`)
